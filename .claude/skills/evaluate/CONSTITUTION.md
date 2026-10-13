@@ -50,3 +50,18 @@ um template? Se sim, sugerir qual.
 ## 6. Exemplos do mundo do leitor
 Os exemplos vêm só do mundo do autor (ex.: software, bugs, telas)? Incluir pelo menos um
 exemplo de cada frente relevante: trabalho CLT, negócio próprio, vida pessoal.
+
+## 7. Gatilhos mentais
+O texto/vídeo usa gatilhos que ajudam o leitor a seguir em frente e agir, sem apelação?
+Os gatilhos servem para a pessoa realmente se beneficiar e dar o próximo passo, nunca para
+manipular. Se o gatilho só funciona escondendo ou exagerando algo, está fora.
+
+Os que combinam com o autor:
+- **Reciprocidade:** entrega valor de verdade antes de pedir qualquer coisa (prompt, template, exemplo pronto).
+- **Afinidade e identificação:** o leitor se reconhece ("eu também travava nisso"), com situações do mundo dele.
+- **Autoridade:** vem de mostrar o que foi feito e testado, não de dizer que é especialista.
+- **Curiosidade:** abre uma pergunta que o texto realmente responde (inclusive as promessas de posts seguintes).
+- **Ação:** termina com um próximo passo claro e pequeno para o leitor fazer.
+
+Ao avaliar, apontar quais estão presentes, quais faltam onde fariam diferença, e qual está
+forçado ou apelativo. Não exigir todos em todo post. A lista pode crescer (ex.: prova social, escassez real).
