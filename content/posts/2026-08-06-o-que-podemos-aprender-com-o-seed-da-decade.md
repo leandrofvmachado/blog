@@ -27,7 +27,7 @@ Muitas coisas podem ser faladas, mas eu vou me ater à algumas que acho mais int
 > "Nenhum homem é melhor do que uma máquina, e nenhuma máquina é melhor do que um homem com uma máquina"
 > Paul Tudor Jones
 
-Imagine uma guerra daqui a 100 anos. O que é mais provável de acontecer? Robôs x robôs ou Homens melhorados por robôs x Homens melhorados por robôs. A segunda faz muito mais sentido.  Um exoesqueleto robô pode aumentar a capacidade de um soldado em graus de magnitude.
+Imagine uma guerra daqui a 100 anos. O que é mais provável de acontecer? Robôs x robôs ou Homens melhorados por robôs x Homens melhorados por robôs. A segunda faz muito mais sentido. Um exoesqueleto robô pode aumentar a capacidade de um soldado em graus de magnitude.
 
 Esse é o mesmo exemplo usado aqui. Há gestores de fundo que batem o S&P500 por longos anos e eles sequer tinham em mãos IAs que expandissem sua capacidade de resumir dados para tomar boas decisões.
 

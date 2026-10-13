@@ -1,0 +1,3 @@
+nó atual | o que faço nele | quem chamo depois | estado da árvore após a troca
+4        | ...             | ...               | ...
+4, 

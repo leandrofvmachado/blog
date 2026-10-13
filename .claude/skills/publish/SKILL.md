@@ -51,6 +51,33 @@ they want to publish anyway (a plain "yes" or equivalent). Do not proceed on an 
 answer, and do not proceed silently just because the rest of the post reads fine. If the
 user confirms, continue. If they decline, stop here and leave the draft untouched.
 
+## 3b. Fix Obsidian/draft artifacts (do this without asking)
+
+Drafts are written in Obsidian, so normalize these automatically — the author has
+confirmed they never want to be asked about them:
+
+- **Missing front matter / newsletters**: if the draft has no front matter and is a
+  newsletter (filename like `Newsletter Machado AI 02-out-26.md`), build it yourself:
+  `title: "Newsletter Machado AI - <D> de <mês por extenso>"` (no zero-padding, e.g.
+  "2 de outubro"), `date` = today, `slug` = slugified title. Don't ask.
+- **Images** (`![[Pasted image ... .png]]`): copy the file (found in the repo root) to
+  `assets/<descriptive-kebab-name>.png`, and replace the embed with
+  `![<descriptive alt text in pt-BR>](/<name>.png)`. Look at the image to write the alt
+  text. `git add` the asset with the post.
+- **YouTube links** (bare `youtu.be/...` or `youtube.com/watch?...` on its own line): turn
+  into the embed used by existing posts:
+  `<iframe src="https://www.youtube.com/embed/<ID>" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`
+  (drop the `?si=` tracking param).
+- **Stray headings**: a lone `## Geral` (or similar) line before the first real heading is
+  leftover — remove it. Be careful not to drop the real first heading when stripping lines.
+- **Grammar/spelling pass (pt-BR)**: fix typos and grammar in the body without asking —
+  accents and hyphens (esclarecê-lo, escritório, consequências), agreement and verb forms
+  (nos esforçarmos, tenha, preciso), missing spaces, unclosed `**` bold, stray punctuation,
+  "voce" -> "você", "As vezes" -> "Às vezes", etc. Only correct mistakes: do not rewrite,
+  reword, restructure or change the author's voice/tone. Skip URLs, code, and iframes.
+  Mention in the report what was corrected.
+- After these fixes run `bin/build` to confirm it still builds.
+
 ## 4. Move the file
 
 Destination path: `content/posts/<date>-<slug>.md`, using the (possibly just-filled-in)
@@ -108,6 +135,7 @@ Tell the user:
 - That the commit was pushed, and to which branch — the post is now live.
 - Anything filled in on their behalf (`date`, `slug`, `tags`, `summary`) so they can
   correct it while it's fresh.
+- A short summary of the grammar/spelling corrections made.
 
 If the push failed, say so plainly and state that the commit exists locally but the post
 is **not** live yet.
@@ -117,5 +145,6 @@ is **not** live yet.
 - Do not touch `content/ideas/backlog.md`.
 - Do not touch any other file under `content/drafts/` besides the one being published.
 - Do not edit `style/STYLE.md`.
-- Do not run any review/editing pass on the prose itself — that's the "review" skill's
-  job, and should already have happened before this stage.
+- Beyond the grammar/spelling pass in 3b, do not run a review/editing pass on the prose
+  itself (no rewording, restructuring or style changes) — that's the "review" skill's job,
+  and should already have happened before this stage.

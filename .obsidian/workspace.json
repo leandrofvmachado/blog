@@ -1,0 +1,233 @@
+{
+  "main": {
+    "id": "7c05f832a29d1478",
+    "type": "split",
+    "children": [
+      {
+        "id": "89d3d70466155bb3",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "b87b813bfde74dc3",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "New tab"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "d6e3d4d897eac6ee",
+    "type": "split",
+    "children": [
+      {
+        "id": "5608239032285044",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "e4a94eb39b1c0f6d",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "9b6215bfe1637016",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "73383b39356aa36d",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 274.08295822143555
+  },
+  "right": {
+    "id": "4f3362b1494bbaab",
+    "type": "split",
+    "children": [
+      {
+        "id": "a7500fbb4660081d",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "0134ca7d9f26443f",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "content/drafts/Perseverance.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "36d364d796ccd35e",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "content/drafts/Manifesto de produtividade.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links from Manifesto de produtividade"
+            }
+          },
+          {
+            "id": "d82d4bd9893456db",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "05a2e1cad2fcd465",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "93193fc68827734c",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "content/drafts/Manifesto de produtividade.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline of Manifesto de produtividade"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "b87b813bfde74dc3",
+  "lastOpenFiles": [
+    "assets/statusline-contexto.png",
+    "assets/loop-faz-testa-descobre-falhas.png",
+    "content/posts/2026-10-13-newsletter-machado-ai-13-de-outubro.md",
+    "content/posts/2026-10-13-newsletter-machado-ai-13-de-outubro.md.tmp.53194.20b2816d518f",
+    "content/drafts/Newsletter Machado AI 13-out-26.md",
+    "Pasted image 20261013105711.png",
+    "Pasted image 20261013104307.png",
+    "Pasted image 20261013104252.png",
+    "content/drafts/Newsletter Machado AI 09-out-2026.md",
+    "content/posts/2026-10-09-newsletter-machado-ai-9-de-outubro.md",
+    "assets/triangulo-custo-tempo-calibracao.png",
+    "Pasted image 20261009072857.png",
+    "content/posts/sedM7npo5",
+    "content/drafts/Newsletter Machado AI - 06-10-2026.md",
+    "content/posts/2026-10-06-newsletter-machado-ai-6-de-outubro.md",
+    "assets/cubos-memoria-trabalho.png",
+    "Pasted image 20261006144944.png",
+    "content/drafts/Newsletter Machado AI 02-out-26.md",
+    "content/posts/2026-10-02-newsletter-machado-ai-2-de-outubro.md",
+    "assets/ciclo-forca-de-vontade.png",
+    "Pasted image 20261002144813.png",
+    "content/posts/2026-09-28-newsletter-machado-ai-29-de-setembro.md",
+    "content/posts/2026-09-28-newsletter-machado-ai-29-de-setembro.md.tmp.51016.b5f896eb9fa3",
+    "assets/style.css.tmp.51016.586a54412347",
+    "content/drafts/Newsletter Machado AI 29-set-26.md",
+    "content/drafts/Newsletter Machado AI 29-set-26.md.tmp.51016.a8d00118546a",
+    "content/drafts/Newsletter Machado AI 29-set-26.md.tmp.51016.9a79870c98fc",
+    "content/drafts/Newsletter Machado AI 29-set-26.md.tmp.51016.728aaad97e37",
+    "bin/build.tmp.51016.e3d6e2eacc70",
+    "content/drafts/Perseverance.md",
+    "asdf.md",
+    "teste12.md",
+    "tew.md",
+    "qwer.md",
+    "Untitled 1.md",
+    "Untitled.md",
+    "yt-CQQTwvDb5xg-My_Exact_14-Step_Guide_To_Learn_Anything_Faster.en.vtt",
+    "content/posts/2026-08-06-o-que-podemos-aprender-com-o-seed-da-decade.md",
+    "Airbnb interview.md",
+    "teste.md",
+    "content/drafts/React What building an AI-native finance function taught me.md",
+    "content/posts/2026-08-12-o-que-aprendi-com-o-post-da-cfo-da-openai.md",
+    "content/drafts/React What building an AI-native finance function taught me.md.tmp.85461.4aa63e31b369",
+    "content/drafts/O conceito mais importante na era da IA.md",
+    "content/posts/2026-08-11-o-conceito-mais-importante-na-era-da-ia.md",
+    "content/posts/2026-08-10-buscando-alternativas.md"
+  ]
+}

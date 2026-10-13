@@ -1,0 +1,1 @@
+Você tem agora a espinha inteira: a distinção tomista (duração vs. obstáculo), o mecanismo (peso × tempo), a preparação (conhecimento de si), o motor (conhecimento do bem), e o ato (o pouquinho, quando ninguém vê). O resto é ilustração.
