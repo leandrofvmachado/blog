@@ -121,3 +121,9 @@ A real é que antes de começar, o ideal é dar um passo atrás, identificar as 
 
 1. faz uma etapa, compacta, faz uma etapa, compacta. *Ex: pesquisa profunda e criação de código.*
 2. lança subagentes. Essa, na teoria, gasta mais tokens pois todo novo subagente recarrega todo contexto estático, mas pode ser útil em tarefas com pesquisas em paralelo, por exemplo, pois também é necessário lidar com a ameaça de *context rot*.
+
+## Vídeos para ver enquanto a IA trabalha
+
+<iframe src="https://www.youtube.com/embed/6blxNeyvc-Q" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+Essa é uma das maiores mudanças na história dos modelos em relação à geração de vídeos. Agora finalmente o trabalho do editor de vídeo deve mudar e não voltará nunca a ser como era.
