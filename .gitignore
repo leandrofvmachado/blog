@@ -20,3 +20,5 @@
 !/content/drafts/.keep
 /content/ideas/*
 !/content/ideas/.keep
+/content/research/*
+!/content/research/.keep
