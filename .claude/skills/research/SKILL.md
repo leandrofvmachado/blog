@@ -30,23 +30,30 @@ is gitignored because the repo is public. Never commit it.
 - Start with short, broad queries, then narrow. Run independent searches in parallel.
 - Prefer primary sources (company reports, official data, studies) over SEO listicles and content
   farms.
-- After each batch, write 2 lines in `notes.md`: what you learned, what is still missing. Include
-  the source URL next to each finding.
+- After each batch, write 2 lines in `notes.md`: what you learned, what is still missing.
+- Log every finding at the moment you read it, never later from memory. Each entry has:
+  the exact URL (plus any tab, selector or query parameter that changes what the page shows,
+  e.g. a model-version switch), a verbatim quote (numbers and key wording), and how you read it
+  (full page, or search snippet only).
+- A finding you did not log this way cannot go in the report. Reopen the source or drop it.
 - Stop when the sub-questions are answered or the budget is spent.
 - If a tool fails, reword the query or switch sources instead of restarting.
 - Never exceed the budget without asking the user.
 
 ## Phase 4: Draft
 
-- Write `report.md` from `notes.md`. Every factual claim gets a source link.
+- Write `report.md` from `notes.md`. Every factual claim gets a source link, and the link must
+  point to the page where the claim was read, not to a neighbouring page.
 - Never invent a source or figure. If something is unverified, say so in one line.
+- Mark snippet-only findings as unread in the report.
 
 ## Phase 5: Self-evaluate (once per draft)
 
 Score each criterion 0.0 to 1.0 with one sentence of justification:
 
 1. Factual accuracy: do claims match the sources?
-2. Citation accuracy: does each link actually support its claim?
+2. Citation accuracy: does each link actually support its claim? Match every number and quoted
+   claim in `report.md` to a logged quote in `notes.md`; any claim with no logged quote fails.
 3. Completeness: are all sub-questions and the user's goal covered?
 4. Source quality: primary over secondary?
 5. Efficiency: were searches reasonable for the budget?
