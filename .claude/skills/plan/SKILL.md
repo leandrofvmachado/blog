@@ -1,12 +1,14 @@
 ---
 name: plan
-description: Plan the week's three posts (Monday, Wednesday, Friday) for the blog/newsletter. Looks at what was already published and at what the week changed in the author's knowledge base (knowledge/AI/, filled by the weekly-review skill), then proposes one topic per slot. When the week brought nothing useful, it goes to the knowledge base for a subject to talk about. Use when the user says "/plan", "planejar a semana", "temas da semana", "o que publicar essa semana", or asks for post ideas for the coming days. Runs BEFORE the idea/outline pipeline; it never writes outlines or prose.
+description: Plan the week's three posts (Monday, Wednesday, Friday) for the blog/newsletter. Looks at what was already published, at the audience's demand and at what the week changed in the author's knowledge base (knowledge/AI/, filled by the weekly-review skill), then proposes one topic per slot. When the week brought nothing useful, it goes to the knowledge base for a subject to talk about. Use when the user says "/plan", "planejar a semana", "temas da semana", "o que publicar essa semana", or asks for post ideas for the coming days. Runs BEFORE the idea/outline pipeline; it never writes outlines or prose.
 ---
 
 # Plan
 
 Propose the three posts of the week. Output is a plan, not content: no outlines, no drafts,
 no files under `content/drafts/` or `content/posts/`.
+
+The reference for how a plan looks is `content/ideas/plan-2026-10-19.md`. Follow its shape.
 
 ## Hard rule: stay at the level of the week
 
@@ -32,12 +34,17 @@ for the reader:
 The author's **voice** is not a slot: it lives in how all three posts are written. What only the
 author has (experiments, decisions, what was learned) is raw material that can feed any stage.
 
+The three posts of a week may share one **theme** (a through-line the author likes). Each post
+still needs its own angle and its own stage.
+
 Guidelines:
 - A big launch overrides the calendar: it takes the Monday slot, or pushes the Wednesday post to
   next week. Say so explicitly when it happens.
 - Prefer one post per stage. If the last 2-3 weeks leaned on one stage, rebalance.
-- Recommend keeping **1 post in reserve** (a Wednesday-type post, which stays useful, already drafted) so the rhythm
-  survives a busy week. Flag when there is none.
+- Friday often depends on something the author still has to test, and tests take time. When it
+  does, say so in the Friday entry and leave it open until the author says it is ready.
+- Recommend keeping **1 post in reserve** (a Wednesday-type post, which stays useful, already
+  drafted) so the rhythm survives a busy week. Flag when there is none.
 - Newsletter issues are usually a mix; if one is planned, say which slot it fills and which
   stage it plays (a newsletter can be topo on top and meio inside).
 
@@ -62,20 +69,19 @@ Guidelines:
    is not a command; mercado e regulação stay out; new models of similar level update a
    recommendation instead of becoming a post.
 
-3b. **Start from demand, not from what seems important.** Read the latest `content/ideas/pulse-*.md`
+4. **Start from demand, not from what seems important.** Read the latest `content/ideas/pulse-*.md`
    (if older than ~10 days, say so and suggest running `audience-pulse`). Take from it:
-   - the videos and themes with the most clicks (views/day, with channel size beside it), and the
-     **titles/hooks** that drew them: creators work on retention, so how a theme is packaged is signal
+   - which themes draw the most clicks, and how the titles that drew them are packaged
    - how many creators cover each theme, and what the audience asks that nobody answered
    - the author's own notes of what people ask for (ideas he jotted down while reading the sweep)
 
-   Every candidate topic needs at least one demand signal, named in the plan. A topic that only
-   the author or the knowledge base finds relevant goes to "Reservas", not to a slot.
+   Every candidate topic needs a demand signal, but the plan only states whether the theme is
+   **rising** ("em alta") or **always hot** ("sempre em alta"). A topic that only the author or the
+   knowledge base finds relevant goes to "Reservas", not to a slot.
    **Filter for the obvious:** drop themes people already know or do not want to read about
    ("where do tokens go", "how to measure your usage"). Ask of each title: would someone click on it?
-   Cost/optimization is one theme among several; do not fill a whole week with one theme.
 
-4. **Read the knowledge base, not the news.** The news was already discussed with the author in
+5. **Read the knowledge base, not the news.** The news was already discussed with the author in
    `weekly-review`. List `knowledge/AI/` and read the assuntos, noting:
    - which assuntos were created or touched this week (new evidence, new connections, changed status)
    - which assuntos have strong evidence and connections but were never turned into a post
@@ -85,29 +91,33 @@ Guidelines:
    - **Main mode:** the week touched assuntos. Build the slots from them, favoring a thesis that
      connects several pieces of evidence over a single news item.
    - **Reserve mode:** the week touched nothing useful (expected to happen often). Pick from the
-     base the assuntos most worth saying to people now. Say in the plan which mode was used and why.
+     base the assuntos most worth saying to people now. Say which mode was used in the reply,
+     not in the plan file.
 
    If `knowledge/AI/` is empty or missing, say so plainly, suggest running `weekly-review` first,
    and ask whether to continue anyway. Do not read the digest or search the web for news here.
 
-5. **Verify, don't discover.** Use WebSearch only to confirm a specific item you are about to
+6. **Verify, don't discover.** Use WebSearch only to confirm a specific item you are about to
    recommend (date, availability, what it does) against the official source, and to check upcoming
    launches/events for the target week. Never invent a launch: if nothing is confirmed, write
-   "nenhum lançamento confirmado".
+   "nenhum confirmado".
 
-6. **Build the plan.** Pick one topic per slot following the funnel stages above. For each:
-   - **Tema e ângulo**: one line, specific (not "falar de agentes")
-   - **Sinal de demanda**: which video/theme/comment supports it (views/day, creators, quote)
-   - **Já aconteceu ou precisa testar**: Monday never depends on a test the author still has to run; things the author still
-     has to test go to Friday (fundo) or later
-   - **Gancho**: a provisional title, honest but built to be clicked
-   - **Por quê agora**: the evidence (trend, launch, gap in what was published)
-   - **Assunto**: the assunto(s) in `knowledge/AI/` it comes from, and the matrix cell if one clearly fits
-   - **Entregável extra**: prompt, template, image or video, if it would help
+7. **Build the plan.** Pick one topic per slot following the funnel stages. The same fields on
+   all three days:
+   - **Ângulo**: one line, specific (not "falar de agentes"). Always present, Monday included
+   - **Sinal de demanda**: "em alta" or "sempre em alta". No numbers or quotes; link the pulse
+     markdown if useful
+   - **Já aconteceu**: links only, for what already happened. Omit when nothing did
+   - **O que vai além**: what the author adds beyond what already exists
+   - **Cuidado**: what to verify or watch out for, when there is something
+   - **Extra**: prompt, template, image or video, if it would help. Say what it is at that
+     point of the week (e.g. first version vs. adjusted after a test)
    - **Esforço**: baixo / médio / alto, so the author can organize the week
-   Add 2-3 **reservas** (backup ideas) and mention anything unfulfilled from past posts.
 
-7. **Save and reply.** Write the plan to `content/ideas/plan-YYYY-MM-DD.md` (Monday's date;
+   Leave out: a provisional title (gancho), a "base" line, an explanation of the week's theme
+   (just name it), "fora do plano" and discarded-candidate lists.
+
+8. **Save and reply.** Write the plan to `content/ideas/plan-YYYY-MM-DD.md` (Monday's date;
    that folder is gitignored, keep it that way). Reply in Portuguese with the plan in the
    format below. End by offering to send the chosen topics to `/idea` or `/outline`; don't do it
    unprompted.
@@ -117,27 +127,31 @@ Guidelines:
 ```
 ## Semana de DD/MM a DD/MM
 
-**Lançamentos e eventos:** <list with dates and sources, or "nenhum confirmado">
-**Balanço recente:** <one line: stages/topics of the last weeks and what is missing>
+**Tema da semana:** <just the theme>
+**Lançamentos e eventos:** <list with dates and sources; omit if nothing confirmed>
 
 ### Segunda (DD/MM) · Topo
-**<Tema>** — <ângulo>
-- Por quê agora: ...
-- Assunto: ...
+**Ângulo:** ...
+- Sinal de demanda: ...
+- Já aconteceu: <links>
+- O que vai além: ...
+- Cuidado: ...
 - Extra: ...
 - Esforço: ...
 
 ### Quarta (DD/MM) · Meio
-...
+**Ângulo:** ...
+- (same fields)
 
 ### Sexta (DD/MM) · Fundo
-...
+**Ângulo:** ...
+- (same fields; add "Depende de:" when it needs a test)
 
 ### Reservas
-- ...
+- <2-3 backup ideas, only if worth keeping>
 
 ### Pendências de posts anteriores
-- <promise made and not yet delivered; omit if none>
+- <promise made and not yet delivered>
 
 ### Sugestão de organização
 <which post to write first/batch, what to produce in advance, whether there is a post in reserve>
@@ -148,8 +162,10 @@ Omit empty sections.
 ## Rules
 
 - Never write outlines or prose; never touch `content/drafts/` or `content/posts/`; never use git.
-- Every trend or launch claim needs a source (the evidence recorded in the assunto, or an official link) and date. If unsure, say so.
-- Respect `knowledge/lente-editorial.md`. No filler generalities. "Action" is not a command: clarity that changes how people work with agents counts.
+- Every launch or trend claim needs a source (the evidence recorded in the assunto, or an official
+  link). If unsure, say so.
+- Respect `knowledge/lente-editorial.md`. No filler generalities. "Action" is not a command:
+  clarity that changes how people work with agents counts.
 - Never write to `knowledge/AI/` from here; that is `weekly-review`'s job, in dialogue with the author.
 - Be opinionated: one recommended topic per slot, not a menu. Alternatives go in "Reservas".
 - If the user gives constraints (travel, little time, a theme they want), plan around them
