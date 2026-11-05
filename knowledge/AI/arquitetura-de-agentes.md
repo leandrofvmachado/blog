@@ -19,6 +19,9 @@ Rascunho, não revisado. Só registra o que ficou em aberto.
 ## Conexões
 - `decision-models.md`: escolher a arquitetura é decidir e rotear. Hipótese do assistente, ainda não
   validada: pode ser o mesmo gargalo.
+- `specialist-vs-generalist.md`: when to split into specialists, based on context growth.
+- `agentic-where-to-start.md`: where to start with agents.
+- `hierarchical-agents-pattern.md`: hierarchy probably only works limited to one level, because of context handoff.
 
 ## Em aberto
 - **Controle alto: workflow em código ou agente único?** O PDF diz que controle alto leva a *agente único
