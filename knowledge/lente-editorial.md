@@ -77,6 +77,12 @@ Nesse caso o fluxo inverte: busca-se no mindmap um assunto sobre o qual falar co
 Dentro do repo do blog, em `knowledge/AI/`. Estrutura: **AI → assuntos → conhecimento**. O mindmap
 é formado aos poucos, a partir do que o autor discute a cada semana (decidido em 2026-10-16).
 
+## Tamanho da base
+O autor quer a base **enxuta**: poucas linhas e muitas referências, não muito texto de onde é difícil tirar
+conhecimento (dito em 2026-11-02). Material bruto de pesquisa entra marcado com a tag `estudar`, é
+revisado pelo autor e a maior parte é removida. Ao escrever em `knowledge/AI/`, prefira link e uma linha
+a parágrafo.
+
 ## O que fica de fora
 - **Mercado e regulação** (bolsas, IPO, balanços, FTC, leis, política): descartar. Decisão do autor em 2026-10-16.
 - Pendente (precisa do modo "criar"): instruir o Sonnet do `newsletter-digest` a não incluir esses temas no JSON.

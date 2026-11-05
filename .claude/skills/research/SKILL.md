@@ -30,6 +30,22 @@ is gitignored because the repo is public. Never commit it.
 - Start with short, broad queries, then narrow. Run independent searches in parallel.
 - Prefer primary sources (company reports, official data, studies) over SEO listicles and content
   farms.
+- Some sources web search does not reach: Substack, X/Twitter, LinkedIn posts (practitioner and
+  startup write-ups, lessons learned). When the topic needs them, use the browser MCP
+  (`mcp__chrome-devtools-auto__*`, which attaches to the user's own logged-in Chrome; never the isolated plugin
+  `chrome-devtools-mcp` profile) in a NEW tab, leaving the user's tabs alone and closing yours after: open the site's own search, read the
+  post page itself, and log the post URL, author and date. Ask in Phase 1 whether the user enabled
+  the MCP and is logged in; if not, say so and mark these sources as not covered.
+- Hacker News: use the Algolia API with `curl`, no browser needed:
+  `curl -s -G https://hn.algolia.com/api/v1/search --data-urlencode "query=<q>" --data-urlencode "tags=story" --data-urlencode "numericFilters=created_at_i><epoch>,points><n>"`.
+  Try about 5 differently worded queries (e.g. "agents in production", "lessons from building
+  agents", "agent harness", "agent failures"; `tags=ask_hn` for questions). Results are noisy
+  (many Launch/Show HN product pages): keep only engineering write-ups, postmortems and high-signal
+  threads, and read the linked post (comments are `commentary`). Count each query toward the budget.
+- Social posts are weaker evidence than engineering blogs: tag each as `first-hand` (author built
+  it) or `commentary`, and do not use a screenshot, thread summary or repost as the source.
+- Browse read-only: never post, like, follow, message or connect. Stop on a login wall, captcha
+  or rate limit and report it; do not work around it.
 - After each batch, write 2 lines in `notes.md`: what you learned, what is still missing.
 - Log every finding at the moment you read it, never later from memory. Each entry has:
   the exact URL (plus any tab, selector or query parameter that changes what the page shows,
