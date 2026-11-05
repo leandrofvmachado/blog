@@ -1,0 +1,422 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Prompting Ainda Importa</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: palco 16:9 (3:4 no celular) com 10 cenas em sequência, controles embaixo.
+   Cor: tinta fria + cobalto para o "sênior", laranja-brasa para a "receita". */
+:root{
+  --bg:#EDEFF4; --stage:#F8F9FC; --panel:#FFFFFF; --fg:#12151C; --mute:#566074; --line:#D3D8E2;
+  --acc:#2748F0; --acc-soft:#DCE3FF; --warm:#D9431D; --warm-soft:#FFE1D8;
+  --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0A0D15; --stage:#0F1320; --panel:#171C2B; --fg:#EAEEF8; --mute:#9AA3B8; --line:#2A3247;
+  --acc:#8CA2FF; --acc-soft:#212C5E; --warm:#FF8A66; --warm-soft:#3D2219; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A0D15; --stage:#0F1320; --panel:#171C2B; --fg:#EAEEF8; --mute:#9AA3B8; --line:#2A3247;
+  --acc:#8CA2FF; --acc-soft:#212C5E; --warm:#FF8A66; --warm-soft:#3D2219; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);padding-block:20px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.bar{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.bar b{font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:-.01em}
+.bar span{font-family:var(--mono);font-size:12px;color:var(--mute)}
+
+.stage{position:relative;container-type:inline-size;aspect-ratio:16/9;background:var(--stage);
+  border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.counter{position:absolute;top:2.2cqw;left:6cqw;right:6cqw;display:flex;justify-content:space-between;
+  font-family:var(--mono);font-size:1.15cqw;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;z-index:2}
+.scene{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;gap:2em;
+  padding:6cqw 6cqw 4cqw;font-size:1.55cqw;line-height:1.35;--h:5.2em}
+.scene.on{display:flex}
+.scene *{min-width:0}
+.scene.cover{--h:4em}
+
+.h1{font-family:var(--display);font-weight:800;font-size:var(--h);line-height:.98;letter-spacing:-.035em;margin:0;text-wrap:balance}
+.h2{font-family:var(--display);font-weight:800;font-size:3.1em;line-height:1.05;letter-spacing:-.025em;margin:0;text-wrap:balance}
+.h3{font-family:var(--display);font-weight:600;font-size:1.7em;letter-spacing:-.01em;margin:0}
+.eyebrow{font-family:var(--mono);font-size:1em;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0}
+.lead{font-size:1.5em;color:var(--mute);margin:0;max-width:34em}
+.acc{color:var(--acc)} .warm{color:var(--warm)}
+.mono{font-family:var(--mono)}
+
+/* animation primitives */
+@keyframes up{from{opacity:0;transform:translateY(.7em)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.7) translateY(.5em)}70%{transform:scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes dim{to{opacity:.38}}
+@keyframes fade{to{opacity:.1;transform:scale(.5)}}
+@keyframes hl{from{background-size:0% 100%}to{background-size:100% 100%}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 .5em var(--acc-soft)}}
+.a{opacity:0}
+.on .a{animation:up .7s var(--d,0s) cubic-bezier(.2,.7,.2,1) both}
+.on .p{animation:pop .5s var(--d,0s) cubic-bezier(.2,.7,.2,1) both;opacity:0}
+.on .g{animation:grow .9s var(--d,0s) cubic-bezier(.3,.7,.2,1) both;transform-origin:left}
+
+.strike{position:relative;display:inline-block;color:var(--warm)}
+.strike::after{content:"";position:absolute;left:-2%;top:54%;width:104%;height:.09em;background:var(--warm);transform:scaleX(0);transform-origin:left}
+.on .strike::after{animation:grow .5s var(--sd,1.6s) both}
+.hl{background:linear-gradient(var(--acc-soft),var(--acc-soft)) no-repeat left/0% 100%;color:var(--fg);padding:0 .12em}
+.on .hl{animation:hl .7s var(--hd,2.4s) both}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1.4em 1.6em;display:flex;flex-direction:column;gap:.9em}
+.cols{display:flex;gap:2.4em}
+.cols>*{flex:1 1 0}
+.tag{font-family:var(--mono);font-size:.85em;letter-spacing:.08em;text-transform:uppercase;padding:.25em .6em;border-radius:3px;background:var(--acc-soft);color:var(--acc);white-space:nowrap;align-self:flex-start}
+.tag.w{background:var(--warm-soft);color:var(--warm)}
+.tag.m{background:var(--line);color:var(--mute)}
+
+/* scene 2 */
+.dots{display:grid;grid-template-columns:repeat(6,1fr);gap:.7em;width:14em}
+.dot{aspect-ratio:1;border-radius:50%;background:var(--acc)}
+.on .dot.x{animation:fade .6s calc(1.8s + var(--i)*.14s) both}
+.big-check{width:3em;height:3em;border-radius:50%;background:var(--acc);color:var(--stage);display:grid;place-items:center;font-size:1.4em;font-weight:600}
+
+/* scene 4 */
+.recipe{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.6em;font-family:var(--mono);font-size:1.05em}
+.on .recipe li{animation:up .5s var(--d,0s) both,dim .6s 5.2s forwards}
+.recipe li{display:flex;gap:.8em}
+.recipe li i{font-style:normal;color:var(--warm)}
+.rule{display:grid;grid-template-columns:7.5em 1fr;gap:1em;align-items:start;font-size:1.05em}
+
+/* scene 5 */
+.barrow{display:flex;flex-direction:column;gap:.35em}
+.barrow small{color:var(--mute);font-size:.9em}
+.bar-fill{height:1.3em;border-radius:3px;background:var(--warm)}
+.bar-fill.s{background:var(--acc)}
+.chat{display:flex;flex-direction:column;gap:.6em;align-items:flex-start}
+.bub{background:var(--warm-soft);color:var(--fg);border:1px solid var(--warm);border-radius:.9em .9em .9em .2em;padding:.5em .9em;font-size:1.05em}
+.note{font-family:var(--mono);font-size:.8em;color:var(--mute)}
+
+/* scene 6 */
+.five{display:flex;flex-direction:column;gap:.55em}
+.five .row{display:grid;grid-template-columns:2em 11em 1fr;gap:1em;align-items:baseline;padding:.55em 0;border-top:1px solid var(--line)}
+.five .n{font-family:var(--mono);color:var(--acc);font-size:1em}
+.five b{font-family:var(--display);font-weight:600;font-size:1.35em}
+.five span{color:var(--mute);font-size:1.05em}
+
+/* scene 7 */
+.layers{display:flex;flex-direction:column;gap:.5em;flex:1.4 1 0}
+.layer{display:flex;justify-content:space-between;align-items:center;gap:1em;padding:.8em 1.1em;border:1px solid var(--line);border-radius:5px;background:var(--panel);font-size:1.1em}
+.layer.ed{border-color:var(--acc);background:var(--acc-soft)}
+.layer b{font-weight:600}
+.merge{flex:1 1 0;display:flex;flex-direction:column;gap:.8em;justify-content:center}
+.merge .ctx{border:2px solid var(--acc);border-radius:6px;padding:1em 1.2em;font-family:var(--display);font-weight:800;font-size:1.8em;line-height:1.1;letter-spacing:-.02em}
+.on .ctx{animation:up .7s 3.4s both,pulse 1.6s 4.2s 3}
+
+/* scene 8 */
+.chips{display:flex;flex-wrap:wrap;gap:.5em}
+.chip{border:1px solid var(--line);border-radius:999px;padding:.3em .85em;font-size:1em;background:var(--stage)}
+.tree{display:flex;flex-direction:column;gap:.6em;font-family:var(--mono);font-size:.95em}
+.node{border:1px solid var(--acc);background:var(--acc-soft);border-radius:4px;padding:.45em .8em;width:fit-content}
+.kids{display:flex;gap:.6em;flex-wrap:wrap;padding-left:1.2em}
+.kid{border:1px dashed var(--mute);border-radius:4px;padding:.45em .8em;color:var(--mute)}
+.on .kid.lit{animation:up .5s var(--d,0s) both,litup .6s 4.6s forwards}
+@keyframes litup{to{border-style:solid;border-color:var(--acc);color:var(--fg);background:var(--acc-soft)}}
+
+/* scene 9 */
+.branch{display:grid;grid-template-columns:11em 1fr;gap:1.4em;align-items:start;padding:1.1em 0;border-top:1px solid var(--line)}
+.branch b{font-family:var(--display);font-weight:800;font-size:1.9em;letter-spacing:-.02em;line-height:1}
+.sub{display:grid;grid-template-columns:5em 1fr;gap:.9em;align-items:start;margin-top:.7em}
+
+/* controls */
+.ctl{display:flex;align-items:center;gap:12px}
+.btn{font:inherit;font-family:var(--mono);font-size:13px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:5px;height:38px;min-width:38px;padding:0 12px;cursor:pointer}
+.btn:hover{border-color:var(--acc)}
+.btn:focus-visible,.seg:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--stage);min-width:104px;font-weight:500}
+.segs{flex:1;display:flex;gap:4px;min-width:0}
+.seg{flex:1;height:22px;border:0;background:none;padding:8px 0;cursor:pointer;min-width:0}
+.seg i{display:block;height:4px;border-radius:2px;background:var(--line);position:relative;overflow:hidden}
+.seg i b{position:absolute;inset:0;background:var(--acc);transform:scaleX(0);transform-origin:left}
+.seg.done i b{transform:scaleX(1)}
+.seg.cur i{background:var(--line)}
+.tm{font-family:var(--mono);font-size:12px;color:var(--mute);min-width:5.5em;text-align:right}
+
+.paused .scene *,.paused .scene *::after{animation-play-state:paused!important}
+.rm *,.rm *::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important}
+
+@media (max-width:720px){
+  .stage{aspect-ratio:3/4}
+  .counter{font-size:2.6cqw;top:3.5cqw}
+  .scene{font-size:3.5cqw;padding:11cqw 6cqw 6cqw;gap:1.4em;--h:3.7em}
+  .h2{font-size:2.3em}
+  .lead{font-size:1.2em}
+  .scene.cover{--h:2.7em}
+  .cols{flex-direction:column;gap:1em}
+  .panel{padding:1em 1.1em;gap:.6em}
+  .rule{grid-template-columns:1fr;gap:.2em}
+  .five .row{grid-template-columns:1.6em 1fr;gap:.2em .6em}
+  .five span{grid-column:2}
+  .five .n{grid-column:1;grid-row:1}
+  .five b{grid-column:2;grid-row:1}
+  .five b{font-size:1.2em}
+  .branch{grid-template-columns:1fr;gap:.5em}
+  .sub{grid-template-columns:1fr;gap:.3em}
+  .dots{width:11em}
+  .merge .ctx{font-size:1.4em}
+  .scene.dense{font-size:2.8cqw;gap:.8em;padding:9cqw 5cqw 3cqw}
+  .scene.dense .cols{gap:.6em}
+  .scene.dense .panel{padding:.6em .8em;gap:.35em}
+  .scene.dense .recipe{gap:.25em;font-size:.95em}
+  .scene.dense .rule{font-size:.95em}
+  .tm{display:none}
+  .btn.main{min-width:84px}
+}
+</style>
+
+<div class="wrap">
+  <div class="bar"><b>Prompting ainda importa</b><span>animação · cerca de 1 min 15 s</span></div>
+
+  <div class="stage" id="stage">
+    <div class="counter"><span id="cnum">01 / 10</span><span id="cname">Abertura</span></div>
+
+    <!-- 1 -->
+    <section class="scene cover on" data-name="Abertura">
+      <p class="eyebrow a" style="--d:.1s">Do post sobre prompts</p>
+      <h1 class="h1"><span class="a" style="--d:.2s;display:block">Os modelos estão mais poderosos que nunca,</span><span class="a acc" style="--d:.8s;display:block">mas prompting ainda importa.</span></h1>
+    </section>
+
+    <!-- 2 -->
+    <section class="scene" data-name="Modelos mais capazes">
+      <p class="eyebrow a" style="--d:.1s">Modelos mais novos</p>
+      <h2 class="h2 a" style="--d:.2s">Muito mais capazes.<br>Muito menos instrução.</h2>
+      <div style="display:flex;align-items:center;gap:3em;flex-wrap:wrap">
+        <div class="a" style="--d:.7s;display:flex;flex-direction:column;gap:.8em">
+          <div class="dots">
+            <i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i>
+            <i class="dot x" style="--i:0"></i><i class="dot x" style="--i:1"></i><i class="dot x" style="--i:2"></i><i class="dot x" style="--i:3"></i><i class="dot x" style="--i:4"></i><i class="dot x" style="--i:5"></i>
+            <i class="dot x" style="--i:6"></i><i class="dot x" style="--i:7"></i><i class="dot x" style="--i:8"></i><i class="dot x" style="--i:9"></i><i class="dot x" style="--i:10"></i><i class="dot x" style="--i:11"></i>
+          </div>
+          <span class="note">instruções necessárias</span>
+        </div>
+        <div class="a" style="--d:3.2s;display:flex;align-items:center;gap:1em">
+          <span class="big-check">✓</span>
+          <span class="h3">Tarefa complexa concluída</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="scene" data-name="Estagiário e sênior">
+      <p class="eyebrow a" style="--d:.1s">A mudança de postura</p>
+      <p class="h2 a" style="--d:.3s;margin:0">Em vez de conversar com um <span class="strike">estagiário</span>, trate o modelo como um <span class="hl">profissional sênior</span>.</p>
+    </section>
+
+    <!-- 4 -->
+    <section class="scene dense" data-name="Exemplo: changelog">
+      <h2 class="h3 a" style="--d:.1s">Exemplo: criar o changelog de uma aplicação</h2>
+      <div class="cols">
+        <div class="panel a" style="--d:.3s">
+          <span class="tag w">Receita · modelos antigos</span>
+          <ol class="recipe">
+            <li style="--d:.8s"><i>1</i><span>Execute <code>git log</code>.</span></li>
+            <li style="--d:1.3s"><i>2</i><span>Copie todas as mensagens de commit.</span></li>
+            <li style="--d:1.8s"><i>3</i><span>Ordene-as por tipo.</span></li>
+            <li style="--d:2.3s"><i>4</i><span>Escreva uma linha por commit.</span></li>
+            <li style="--d:2.8s"><i>5</i><span>Peça confirmação antes de salvar.</span></li>
+          </ol>
+        </div>
+        <div class="panel a" style="--d:5.6s">
+          <span class="tag">Sênior · o que importa</span>
+          <div class="rule a" style="--d:6.2s"><span class="tag m">Contexto</span><span>Público são os usuários finais: sem hashes, sem nomes internos.</span></div>
+          <div class="rule a" style="--d:6.9s"><span class="tag m">Formato</span><span>Adicionado / Alterado / Corrigido. BREAKING primeiro.</span></div>
+          <div class="rule a" style="--d:7.6s"><span class="tag m">Limites</span><span>Ignore refatorações, CI e dependências, salvo efeito visível.</span></div>
+          <div class="rule a" style="--d:8.3s"><span class="tag m">Objetivo</span><span>Pronto = nova entrada em “Unreleased” no CHANGELOG.md.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="scene dense" data-name="Custo e confiabilidade">
+      <h2 class="h2 a" style="--d:.1s">Qualidade, custo e confiabilidade<br><span class="acc">dependem do prompt.</span></h2>
+      <div class="cols">
+        <div class="panel a" style="--d:.8s">
+          <span class="tag w">Custa mais caro</span>
+          <div class="barrow"><small>Prompt cheio de instruções</small><div class="bar-fill g" style="--d:1.4s;width:100%"></div></div>
+          <div class="barrow"><small>Prompt enxuto</small><div class="bar-fill s g" style="--d:2.2s;width:38%"></div></div>
+          <span class="note">Mais turnos e mais tokens de entrada a cada interação · ilustrativo</span>
+        </div>
+        <div class="panel a" style="--d:1s">
+          <span class="tag w">Menos autônomo</span>
+          <div class="chat">
+            <div class="bub p" style="--d:2.4s">Posso continuar?</div>
+            <div class="bub p" style="--d:3.6s">Confirma esse passo?</div>
+            <div class="bub p" style="--d:4.8s">Posso salvar agora?</div>
+          </div>
+          <span class="note">O modelo para e pergunta mais do que deveria</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="scene dense" data-name="O que precisa estar claro">
+      <h2 class="h2 a" style="--d:.1s;font-size:2.6em">Isso precisa estar claro.</h2>
+      <div class="five">
+        <div class="row a" style="--d:.8s"><span class="n">1</span><b>Objetivo final</b><span>Quando a tarefa está pronta? Quando o modelo deve parar?</span></div>
+        <div class="row a" style="--d:1.7s"><span class="n">2</span><b>Contexto</b><span>O que o modelo precisa saber para completar a tarefa.</span></div>
+        <div class="row a" style="--d:2.6s"><span class="n">3</span><b>Limites</b><span>“Só use estes documentos.” “Sem a seção XYZ.”</span></div>
+        <div class="row a" style="--d:3.5s"><span class="n">4</span><b>Formato de saída</b><span>Lista, slides, imagem, relatório. Seja direto.</span></div>
+        <div class="row a" style="--d:4.4s"><span class="n">5</span><b>Quando perguntar</b><span>Pergunta desnecessária? Atualize as instruções.</span></div>
+      </div>
+      <p class="h3 acc a" style="--d:6.6s;margin:0">O resto provavelmente é perfumaria.</p>
+    </section>
+
+    <!-- 7 -->
+    <section class="scene" data-name="Estrutura de um prompt">
+      <h2 class="h2 a" style="--d:.1s;font-size:2.6em">O prompt é a soma de quatro partes.</h2>
+      <div class="cols" style="align-items:stretch">
+        <div class="layers">
+          <div class="layer ed a" style="--d:2.2s"><span><b>4 · Prompt do usuário</b> · a conversa com a IA</span><span class="tag">editável</span></div>
+          <div class="layer ed a" style="--d:1.6s"><span><b>3 · Arquivos de instrução</b> · skills, AGENTS.md</span><span class="tag">editável</span></div>
+          <div class="layer a" style="--d:1.0s"><span><b>2 · Descrição de ferramentas</b></span><span class="tag m">fixo</span></div>
+          <div class="layer a" style="--d:.4s"><span><b>1 · Prompt do sistema</b> · embutido no Claude Code/Codex</span><span class="tag m">fixo</span></div>
+        </div>
+        <div class="merge">
+          <span class="note a" style="--d:3s">somado, a cada turno, vira</span>
+          <div class="ctx">o contexto enviado ao modelo</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="scene dense" data-name="AGENTS.md e skills">
+      <h2 class="h2 a" style="--d:.1s;font-size:2.6em">O que vai em cada arquivo.</h2>
+      <div class="cols">
+        <div class="panel a" style="--d:.6s">
+          <span class="tag">AGENTS.md</span>
+          <p class="h3" style="margin:0">Contexto e limites do repositório</p>
+          <div class="chips">
+            <span class="chip a" style="--d:1.2s">visão geral do projeto</span>
+            <span class="chip a" style="--d:1.5s">padrões</span>
+            <span class="chip a" style="--d:1.8s">testes</span>
+            <span class="chip a" style="--d:2.1s">como rodar o app</span>
+            <span class="chip a" style="--d:2.4s">fluxo de PR</span>
+          </div>
+          <span class="note">Fica na raiz do repositório.</span>
+        </div>
+        <div class="panel a" style="--d:2.9s">
+          <span class="tag">Skills</span>
+          <p class="h3" style="margin:0">Repetiu = vira skill.</p>
+          <div class="tree">
+            <div class="node a" style="--d:3.6s">SKILL.md</div>
+            <div class="kids">
+              <span class="kid a" style="--d:4s">doc aprofundado</span>
+              <span class="kid a lit" style="--d:4.2s">doc aprofundado</span>
+              <span class="kid a" style="--d:4.4s">doc aprofundado</span>
+            </div>
+          </div>
+          <span class="note">Revelação progressiva: só carrega o que a tarefa pede.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="scene" data-name="Prompt do usuário">
+      <h2 class="h2 a" style="--d:.1s;font-size:2.6em">No prompt do usuário</h2>
+      <div>
+        <div class="branch a" style="--d:.8s"><b>Trabalho simples</b><span class="h3" style="font-weight:400">Qualquer coisa resolve.</span></div>
+        <div class="branch a" style="--d:1.8s"><b>Trabalho complexo</b>
+          <div>
+            <div class="sub a" style="--d:2.8s;margin-top:0"><span class="tag">com skill</span><span>Só as especificidades da tarefa atual.</span></div>
+            <div class="sub a" style="--d:4s"><span class="tag w">sem skill</span><span>Contexto, limites, objetivo, forma do resultado e quando perguntar.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="scene" data-name="Conclusão">
+      <p class="eyebrow a" style="--d:.1s">Conclusão</p>
+      <h2 class="h1 a" style="--d:.3s;--h:4.4em">Prompt mudou e vai continuar mudando.</h2>
+      <p class="h3 a" style="--d:1.5s;margin:0;max-width:26em">Ainda é uma das alavancas que mais podem mudar os resultados na IA.</p>
+    </section>
+  </div>
+
+  <div class="ctl">
+    <button class="btn" id="prev" aria-label="Cena anterior">‹</button>
+    <button class="btn main" id="play">Pausar</button>
+    <button class="btn" id="next" aria-label="Próxima cena">›</button>
+    <div class="segs" id="segs"></div>
+    <span class="tm" id="tm">0:00 / 1:16</span>
+  </div>
+</div>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  var scenes=[].slice.call(stage.querySelectorAll('.scene'));
+  var DUR=[5000,6500,6000,10500,8500,8500,7500,8000,7500,6000];
+  var total=DUR.reduce(function(a,b){return a+b},0);
+  var idx=0, el=0, playing=true, last=0, ended=false;
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(rm){stage.classList.add('rm');playing=false}
+
+  var segsBox=document.getElementById('segs'), segs=[];
+  scenes.forEach(function(s,i){
+    var b=document.createElement('button');b.className='seg';b.setAttribute('aria-label','Cena '+(i+1)+': '+s.dataset.name);
+    b.innerHTML='<i><b></b></i>';b.addEventListener('click',function(){show(i,true)});
+    segsBox.appendChild(b);segs.push(b);
+  });
+  var playBtn=document.getElementById('play'),tm=document.getElementById('tm');
+  var cnum=document.getElementById('cnum'),cname=document.getElementById('cname');
+
+  function fmt(ms){var s=Math.round(ms/1000);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+  function label(){playBtn.textContent=ended?'Reiniciar':(playing?'Pausar':'Reproduzir')}
+  function show(i,keep){
+    idx=Math.max(0,Math.min(scenes.length-1,i));el=0;ended=false;
+    scenes.forEach(function(s){s.classList.remove('on')});
+    void stage.offsetWidth;
+    scenes[idx].classList.add('on');
+    cnum.textContent=('0'+(idx+1)).slice(-2)+' / '+scenes.length;
+    cname.textContent=scenes[idx].dataset.name;
+    segs.forEach(function(b,k){b.classList.toggle('done',k<idx);b.classList.toggle('cur',k===idx);
+      b.querySelector('b').style.transform=k===idx?'scaleX(0)':'';});
+    if(keep&&!rm&&!playing){playing=true;stage.classList.remove('paused')}
+    label();upd();
+  }
+  function upd(){
+    var f=Math.min(1,el/DUR[idx]);
+    segs[idx].querySelector('b').style.transform='scaleX('+f+')';
+    var before=0;for(var k=0;k<idx;k++)before+=DUR[k];
+    tm.textContent=fmt(before+el)+' / '+fmt(total);
+  }
+  function tick(ts){
+    var dt=last?Math.min(100,ts-last):0;last=ts;
+    if(playing&&!ended){
+      el+=dt;
+      if(el>=DUR[idx]){
+        if(idx<scenes.length-1){show(idx+1)}
+        else{el=DUR[idx];ended=true;playing=false;segs[idx].classList.add('done');label()}
+      }
+      upd();
+    }
+    requestAnimationFrame(tick);
+  }
+  function toggle(){
+    if(ended){show(0);playing=true;stage.classList.remove('paused');label();return}
+    playing=!playing;stage.classList.toggle('paused',!playing);label();
+  }
+  playBtn.addEventListener('click',toggle);
+  document.getElementById('prev').addEventListener('click',function(){show(el>1500?idx:idx-1,true)});
+  document.getElementById('next').addEventListener('click',function(){show(idx+1,true)});
+  document.addEventListener('keydown',function(e){
+    if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+    if(e.code==='Space'&&e.target===document.body){e.preventDefault();toggle()}
+    else if(e.key==='ArrowRight')show(idx+1,true);
+    else if(e.key==='ArrowLeft')show(idx-1,true);
+  });
+  show(0);
+  if(rm){stage.classList.add('paused')}
+  requestAnimationFrame(tick);
+})();
+</script>
+
+</body></html>
