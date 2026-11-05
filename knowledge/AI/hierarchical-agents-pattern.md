@@ -41,5 +41,9 @@ directly.
 
 ## Connections
 - `agentes-em-producao.md`: R5, R11.
+- `single-agent-pattern.md`: the baseline: one loop, where to start.
 - `specialist-vs-generalist.md`: context as the deciding variable.
+- `generator-evaluator-pattern.md` and `swarm-pattern.md`: the other agent design patterns.
+- `parallel-workflow-pattern.md`: independent workers, no handoff between them.
+- `sequential-workflow-pattern.md`: the other workflow pattern; evaluate each node by context and freedom.
 - `arquitetura-de-agentes.md`: architecture choice.

@@ -21,7 +21,12 @@ Rascunho, não revisado. Só registra o que ficou em aberto.
   validada: pode ser o mesmo gargalo.
 - `specialist-vs-generalist.md`: when to split into specialists, based on context growth.
 - `agentic-where-to-start.md`: where to start with agents.
+- `single-agent-pattern.md`: one loop is strong and the place to start: easier context, easier to improve, trust in the model.
 - `hierarchical-agents-pattern.md`: hierarchy probably only works limited to one level, because of context handoff.
+- `generator-evaluator-pattern.md`: one agent produces, an independent one checks; needs clear criteria.
+- `swarm-pattern.md`: peer agents, no manager; thinly documented, structure added around them.
+- `parallel-workflow-pattern.md`: independent tasks in parallel, to speed up work; no handoff between workers.
+- `sequential-workflow-pattern.md`: fixed skeleton with free agents in the unstructured steps; evaluate each node by context and freedom.
 
 ## Em aberto
 - **Controle alto: workflow em código ou agente único?** O PDF diz que controle alto leva a *agente único
