@@ -1,27 +1,42 @@
 ---
 name: audience-pulse
-description: Read what AI creators on YouTube are saying and what their audiences answer, and what AI communities on Reddit are discussing. YouTube - for each source in knowledge/fontes-youtube.md (creators + the author's "AI" playlist), collect videos from the last 7 days, download transcripts with yt-dlp, read up to 100 comments per video through the Chrome MCP. Reddit - for each subreddit in knowledge/fontes-reddit.md, take the top posts of the last 7 days and read their top-level comments through the Chrome MCP. Then group everything into themes with the general sentiment, how each source frames each theme, and the main audience reaction. Use when the user says "/audience-pulse", "pulso da audiência", "pulso do reddit", "o que o pessoal está comentando", "ver os comentários dos creators", or asks what themes and opinions are circulating. It only collects and organizes themes and views; it never suggests posts (that is the plan skill).
+description: Find the few AI videos worth a deep dive ("poles") and summarize the rest as a short pulse of what is being released and watched. YouTube - for each source in knowledge/fontes-youtube.md (creators + the author's "AI" playlist), list videos from the last 7 days, triage them by title against the pole test in knowledge/exemplos-de-polo.md, download transcripts with yt-dlp only for candidates, read comments through the Chrome MCP only for poles, and confront each pole's ideas with the knowledge base (knowledge/AI/). Reddit - for each subreddit in knowledge/fontes-reddit.md, take the top posts of the last 7 days and read their top-level comments through the Chrome MCP, then group them into themes. Use when the user says "/audience-pulse", "pulso da audiência", "pulso do reddit", "o que o pessoal está comentando", "ver os comentários dos creators", or asks what themes and opinions are circulating. It only collects and organizes; it never suggests posts (that is the plan skill) and never writes to the knowledge base (that is weekly-review).
 ---
 
 # Audience pulse
 
-Output: a map of **themes** (what is being talked about), **creator framing** (how each one
-treats it) and **audience reaction** (what people actually answer). Raw material for later
-decisions. **Do not suggest posts, angles or titles.** If asked what to write, point to `plan`.
+Two outputs, in this order of importance:
+
+1. **Poles.** The few videos of the week that go beyond a launch: durable, dense, about how the
+   best people work and where AI is going. Each gets a deep dive and is confronted with the
+   knowledge base. Most weeks have zero to three. Zero is a valid result.
+2. **Pulse.** Everything else, compressed: what is being released, what the audience watches.
+   Useful to know, not worth reading in full.
+
+The previous version treated every video the same and ranked themes by how many creators
+covered them. That ranking rewards launches (every creator covers the same release in the same
+week), so the report filled up with the noise the author does not want. Poles are found by
+the test in `knowledge/exemplos-de-polo.md`, never by coverage count.
+
+**Do not suggest posts, angles or titles**, and never present a pole's hook, format or script as
+something to reproduce: the author writes in their own voice. Extract the substance and the
+effect. If asked what to write, point to `plan`.
 
 ## Which source
 
 YouTube is the default. If the user says "reddit" (or "pulso do reddit"), run the **Reddit
-variant** at the end of this file instead of Steps 1-3; Steps 4-5 and the rules below still
-apply. If the user names both, run YouTube first, then Reddit, as two separate reports.
+variant** at the end of this file instead. If the user names both, run YouTube first, then
+Reddit, as two separate reports.
 
 ## Before anything else (YouTube)
 
 1. Read `knowledge/fontes-youtube.md`: creators, channel URLs, playlist, window (default 7 days).
    Sources marked "confirmar"/"pendente" are skipped and listed as skipped in the report.
-2. Ask nothing if the file is complete. If the user named a subset of creators or a different
+2. Read `knowledge/exemplos-de-polo.md`: the pole test, the examples and the counterexamples.
+   The examples calibrate the test; they are not a list of creators to favor.
+3. Ask nothing if the files are complete. If the user named a subset of creators or a different
    window, use that.
-3. Set `RUN=content/ideas/pulse-data/YYYY-MM-DD` (today). It is gitignored; the repo is public,
+4. Set `RUN=content/ideas/pulse-data/YYYY-MM-DD` (today). It is gitignored; the repo is public,
    so raw comments and transcripts never go anywhere else.
 
 ## Rules that protect the account
@@ -36,9 +51,8 @@ apply. If the user names both, run YouTube first, then Reddit, as two separate r
 - **Stop at the first sign of a block**: CAPTCHA, "unusual traffic", a login/consent wall,
   empty comments where there were some, or HTTP 429. Do not retry. Report what was and was not
   collected and stop.
-- Cap per run: ~40 videos. If the sources produce more, take the most viewed per creator and say so.
-  There is no per-creator cap: every video in the window counts (a first validation round with a
-  limit of 3 per creator was a choice for that round only, not a rule).
+- Cap per run: ~40 videos listed. There is no per-creator cap. Triage keeps the expensive steps
+  (transcripts, comments) to a fraction of that.
 - The author's shell aliases `ls` with a header. Never parse `ls` output; use `find` or globs.
 - Never `pkill -f` a pattern that also appears in your own command line: it kills your shell.
 
@@ -46,152 +60,143 @@ apply. If the user names both, run YouTube first, then Reddit, as two separate r
 
 For each creator, open `<canal>/videos` in the run's tab and use the "list videos" snippet in
 `browser-snippets.md`. Keep videos inside the window. For the playlist, use the playlist snippet
-(all items, no date filter). Save the list to `$RUN/videos.json` (id, title, creator, date text,
-views, and the channel's subscriber count when the page shows it). Dedupe (a playlist video can
-also be from a listed creator).
+(all items, no date filter). Save the list to `$RUN/videos.json` (id, title, creator, duration,
+date text, views, and the channel's subscriber count when the page shows it). Dedupe (a playlist
+video can also be from a listed creator). Compute the view numbers now (see "Views" below).
 
-## Step 2: transcripts (yt-dlp)
+## Step 2: triage by title (no new requests)
 
-One video at a time, with the **original-language** track of ONE language: `en-orig` for the
-English creators, `pt-orig` for the Portuguese ones (the section of `fontes-youtube.md`
-tells which). Absolute paths, so it works from any cwd:
+Split `videos.json` into two buckets, using only title, duration and the counterexamples in
+`exemplos-de-polo.md`:
+
+- **Pulse:** the subject is a launch, a version, a single product's features, a release-day
+  comparison or a news roundup ("X just dropped", "is here", "first look", "I tested", "X vs Y",
+  "this week in AI"). Shorts go here too. No transcript, no comments.
+- **Candidate:** everything else. **In doubt, candidate.** A playlist video is always a
+  candidate: the author chose it.
+
+Save as `$RUN/triage.json` (`{id: "pulse" | "candidate", reason}`) so the split can be checked.
+
+## Step 3: transcripts for candidates, then the pole test
+
+Download transcripts for candidates only, with `fetch_transcripts.sh` (one video at a time,
+random pauses, stops on the first 429):
 
 ```
-yt-dlp --write-auto-sub --write-subs --sub-langs "<lang>-orig" --skip-download --sub-format vtt \
-  -o "$RUN/vtt/%(id)s" "https://www.youtube.com/watch?v=<id>"
-python3 .claude/skills/audience-pulse/clean_vtt.py "$RUN/vtt/<id>.<lang>-orig.vtt" "$RUN/transcripts/<id>.txt"
+printf '%s en\n' <id> <id> | .claude/skills/audience-pulse/fetch_transcripts.sh "$RUN"
 ```
 
-- **Never `.*-orig`.** It matches ~20 languages and fires ~20 requests per video, a burst
-  that defeats the pacing rule (seen in the first run). Name the single language.
-- **Do not use `en`/`pt` as the language.** YouTube now maps them to the auto-*translated* track,
-  which returns HTTP 429. `<lang>-orig` is the original track and works (tested in English and
-  Portuguese, yt-dlp 2026.08.19). Reference: yt-dlp issue #13831.
-- Do not build file paths with `ls` here: the author's `ls` is an alias that prints a header.
-  Use the path above, or `find`.
-- If a video has only manual subtitles, `--write-subs` already covers it; if it has none, fall
-  back to the transcript snippet in the browser (`browser-snippets.md`), and if that fails
-  too, mark the video "sem transcrição" and keep its comments.
-- On any 429 or error from yt-dlp, stop using it for the run and switch to the browser
-  fallback. Do not loop.
-- If yt-dlp itself misbehaves, `yt-dlp -U` first (it lives in `~/.local/bin`).
+Use `en` for the English creators and `pt` for the Portuguese ones (the section of
+`fontes-youtube.md` tells which). The script asks for the original-language track
+(`<lang>-orig`) and cleans it with `clean_vtt.py`. Never pass `.*-orig` (it fires ~20 requests
+per video) and never plain `en`/`pt` to yt-dlp (that is the auto-translated track, which returns
+429; yt-dlp issue #13831). If yt-dlp misbehaves, `yt-dlp -U` first (it lives in `~/.local/bin`).
+If it returns 429, stop using it for the run and use the transcript snippet in
+`browser-snippets.md`; if that fails too, mark the video "no transcript" and judge it by title.
 
-## Step 3: comments (Chrome)
+Read each candidate's transcript in full or in large chunks (never only the start) and apply
+tests 1-4 of `exemplos-de-polo.md`. Record per video which tests pass, with one line of evidence
+from the transcript each. Result: **pole**, **one short** (passes 1 and one of 2-4) or **pulse**
+(moves to the pulse bucket).
+
+## Step 4: comments for poles and one-short videos
 
 On each watch page run the comments snippet (up to 100, default "top" sort). Save with
 `filePath` to `$RUN/comments/<id>.json`. Record `total` (the video's real comment count) next
-to the sample size, since the sample is the top slice, not a random one.
-
-`total` counts replies too; the snippet reads top-level threads only, so "lidos/total" will look
-low (e.g. 55 of 106) even when every thread was loaded. Say so in the report, and treat the
-sample as exhausted when the loop stops growing.
+to the sample size; `total` counts replies and the snippet reads top-level threads only, so
+"read/total" looks low even when every thread loaded.
 
 Clean before reading:
 - **Flooding bots.** A burst of near-identical comments with 30+ likes each (seen: "Claudixum")
-  is not audience signal. Drop it from sentiment and mention it. Likes alone do not make a
-  comment representative.
-- Drop the creator's own comments and pinned promo (links, "FREE", sponsor codes) from the
-  sentiment, but **note if the video is sponsored**: it changes how the audience reacts.
+  is not audience signal. Drop it and mention it. Likes alone do not make a comment representative.
+- Drop the creator's own comments and pinned promo (links, "FREE", sponsor codes), but **note if
+  the video is sponsored**: it changes how the audience reacts.
 - Drop pure spam. Generic or bot-like praise ("Great insights!", long polite paraphrases that
   end in a question) counts as low weight, never as a signal.
 - Keep likes: a comment with 25 likes speaks for more people than one with 0.
 
-## Step 4: read, one video at a time
+Apply test 5 (the audience confirms the density): look for comments that say they took notes,
+will rewatch, saved it, "worth a course", "an hour in 20 minutes". A one-short video with strong
+test-5 comments becomes a pole; a pole whose comments say it was thin or recycled goes back to
+one short. Say which way it moved and why.
 
-Do not cluster from raw text. For each video write a short note `$RUN/notes/<id>.md`
-(under ~200 words, in English):
+## Step 5: deep dive on each pole
 
-- **Themes** that the creator covers (concrete: "token limits in Claude Code", not "AI").
-- **Framing**: hype, tutorial, comparison test, opinion, warning, sponsored.
-- **Core claims** (2-4).
-- **Audience**: sentiment (positive / negative / mixed), what it reacts to, recurring
-  questions, objections, and the **main comment** (the one with most likes, quoted short with
-  its likes). Every video gets one, so the report can show it per video.
+Write `$RUN/notes/<id>.md` per pole, in English:
 
-Read the transcript in full or in large chunks; do not skim only the start.
+1. **Core ideas.** 4-8, one line each, as the creator states them (claims come from the
+   transcript, never from the title). Keep the creator's reasoning for each, not just the claim.
+2. **How the best work.** The method shown: steps, habits, the creator's own setup, or what
+   recognized practitioners do, as the video tells it.
+3. **The effect.** What the audience says it got, quoted short with likes.
+4. **Against the knowledge base.** For each core idea, search `knowledge/AI/` (and
+   `knowledge/lente-editorial.md`) for the note it touches and classify it: **confirms**,
+   **extends**, **contradicts** or **new**, with the file name. For "contradicts" quote both
+   sides. This is a reading for the author; do not edit the notes (that is `weekly-review`).
+5. **To verify.** What the video asserts without evidence, numbers it cites, sources it names.
+   The author distrusts first and verifies later; give them the list.
 
-## Step 4b: the three signals
+## Step 6: the pulse
 
-The pulse reads interest from three signals, and each theme is reported with all of them.
-They answer different questions; never merge them into one score.
+From titles, triage reasons and view numbers only (no notes, no comments for pulse videos):
+group the pulse bucket into themes ("Claude skills launch", "new Gemini model"), count creators
+EN/PT and videos per theme, sum views/day. One line of reading per theme, at most. Themes with
+one video go in a single "also" line.
 
-1. **Views (what people watch).** Clicks are not used: they say nothing meaningful. Per video
-   compute **views per day** (`views / age in days`, age from the "N days/hours ago" text; use at
-   least 1 day). Videos under 24 h are marked "recent" because their number is still growing.
-   Record the channel size (subscribers) per creator in `videos.json`, then normalize so a big
-   channel does not win by size alone: **daily views per 1k subs** =
-   `views_per_day / (subscribers / 1000)`. Show all three (views/day, subs, normalized) and rank
-   by the normalized one. Playlist videos from channels outside the list: same calculation if the
-   subscriber count is visible, otherwise views/day only and say so.
-2. **Comments (what people ask and how they want it packaged).** Step 3 and 4, unchanged.
-3. **How many creators cover the theme (what creators researched before publishing).**
-   A theme that several creators picked in the same week has already passed a demand check on
-   their side. For each theme count distinct creators and videos, EN and PT-BR separately.
+## Views (both buckets)
 
-Disagreement between signals is information: a theme that creators cover a lot but with low
-normalized views, or one with high normalized views and few creators, goes in the report as it is.
+Clicks are not used: they say nothing meaningful. Per video compute **views per day**
+(`views / age in days`, age from the "N days/hours ago" text; at least 1 day). Videos under 24 h
+are "recent" because their number is still growing. Normalize so a big channel does not win by
+size alone: **daily views per 1k subs** = `views_per_day / (subscribers / 1000)`. Playlist videos
+from channels outside the list: same calculation if the subscriber count is visible, otherwise
+views/day only and say so.
 
-## Step 5: group into themes
+Views describe; they never make a pole. A pole with low views is still a pole; a launch with
+huge views is still pulse.
 
-From the notes (not the raw files):
-
-1. **Merge repetition.** "Custo", "tokens", "limite do plano", "queimar assinatura" are one
-   theme. Name each theme in plain words, specific enough to mean something.
-2. For each theme, count how many videos and creators touch it, split EN / PT-BR.
-3. For each theme, fill the block of the report below. Themes that only one creator mentions
-   stay in a short "isolados" list.
-4. Differences are the point: where creators agree, where they disagree, where the audience
-   disagrees with the creator, and what the audience asks that nobody answered.
-
-Sentiment is a reading of the comments, not a statistic. Write proportions as rough ("most",
-"about half") and always give n.
-
-## Output
+## Output (YouTube)
 
 Write `content/ideas/pulse-YYYY-MM-DD.md` (gitignored) in English:
 
 ```
 # Audience pulse · DD/MM to DD/MM
 
-**Coverage:** N videos from M creators (list), K comments read, N without transcript.
-**Skipped:** sources skipped and why.
+**Coverage:** N videos listed from M creators (list); P candidates, T transcripts, Q poles;
+K comments read. **Skipped:** sources skipped and why.
 
-## Top videos by views
-(top ~10 by daily views per 1k subs: creator · title · views · age · views/day · subs · daily
-views per 1k subs · "recent" if <24 h)
+## Poles
+(zero is fine; if zero, say "No pole this week" and go to the next section)
 
-## Theme overview
-(table sorted by number of videos, most first: theme · creators (EN/PT) · videos ·
-summed views/day of the theme's videos · sentiment)
+### <Creator>, "<title>"
+link · duration · views/day · daily views per 1k subs · sponsored?
+- **Why it is a pole:** the tests it passes, one line of evidence each (transcript or comment)
+- **Core ideas:**
+  - <idea> — <the creator's reasoning>
+- **How the best work:** the method, in steps or habits
+- **The effect:** 1-3 audience quotes (likes)
+- **Against the knowledge base:**
+  - <idea> — confirms | extends | contradicts | new — `knowledge/AI/<file>.md`
+- **To verify:** claims, numbers and sources to check
 
-## Themes (ordered by number of videos, same as the overview)
-### <Theme>
-- **Summary:** 2-3 sentences: what the theme is and what the week said about it
-- **Views:** views/day and daily views per 1k subs of the theme's videos; the standout video
-- **Creators' takes:** one bullet per creator/video: `Creator, "<title>"` — framing and thesis
-- **Audience sentiment:** positive/negative/mixed, n, why
-- **Main comment per video:** one bullet per video: `"<short quote>"` (likes, video, link)
-- **Recurring questions and objections:**
-  - ...
-- **Points of divergence:**
-  - creator × audience: ...
-  - creator × creator: ...
+## One short
+(one line each: creator · title · link · the test it failed)
 
-## Isolated themes
-## Unanswered questions
-## Sponsored videos (different reaction)
+## Pulse: what is being released and watched
+(table sorted by summed views/day: theme · creators EN/PT · videos · summed views/day · one-line reading)
+Also: <single-video themes, comma-separated>
+
 ## Videos analyzed
-(table: creator · title · date · views · comments read/total · link)
+(table: creator · title · date · views · views/day · per 1k subs · bucket (pole/one short/pulse) · link)
 ```
 
-Do not add a "who speaks" line (it is redundant with "Creators' takes") nor a limits section.
-
-Reply in English with a short summary (top themes, one line of sentiment each) and the file
-path. No suggestions of posts.
+Reply in English: the poles (title + one line on why each matters) or "no pole this week", one
+line on the pulse, and the file path. No post suggestions.
 
 ## Reddit variant
 
-Same goal and same output shape; only collection and the signals change. Reply in English.
+Same goal: a map of themes, creator framing and audience reaction. Collection and signals
+differ from YouTube. Reply in English.
 
 **Browser.** Use the `chrome-devtools-auto` MCP (the author's real, logged-in Chrome). The
 `chrome-devtools-mcp` plugin opens a clean profile and Reddit answers it with "Prove your
@@ -221,54 +226,94 @@ subreddit (humor / news) for the coverage line. No fixed cap: the sources file s
 comments only, no replies**, sorted by top, up to 100. Save with `filePath` to
 `$RUN/reddit/comments/<postid>.json`. Record `num_comments` (real total, replies included)
 next to the sample size, and say in the report that the sample is the top slice of threads.
-Clean as in Step 3: drop bots/automod and the author's own comment, mark promotional
-posts, low weight for generic praise. Keep scores: a comment with 300 upvotes speaks for more
-people than one with 2.
+Clean as in Step 4: drop bots/automod and the author's own comment, mark promotional posts, low
+weight for generic praise. Keep scores: a comment with 300 upvotes speaks for more people than
+one with 2.
 
-**Step R3: read, then group.** Same as Step 4 and 5, with these changes: the "creator" is the
-post (author + subreddit); the post body (`selftext`, and the link/title for link posts) is
-what the author said, so claims come from it, not from the title alone; for link and
-image/video posts with no text, say the content was not read. Notes go in `$RUN/reddit/notes/<postid>.md`.
+**Step R3: read, one post at a time.** Do not cluster from raw text. For each post write a short
+note `$RUN/reddit/notes/<postid>.md` (under ~200 words, in English). The "creator" is the post
+(author + subreddit); the post body (`selftext`, and the link/title for link posts) is what the
+author said, so claims come from it, not from the title alone; for link and image/video posts
+with no text, say the content was not read.
+- **Themes** the post covers (concrete: "token limits in Claude Code", not "AI").
+- **Framing**: hype, tutorial, comparison test, opinion, warning, promotional.
+- **Core claims** (2-4).
+- **Audience**: sentiment (positive / negative / mixed), what it reacts to, recurring
+  questions, objections, and the **main comment** (most upvoted, quoted short with its score).
 
-**Signals (replace Step 4b for Reddit; still never merged into one score). Number of posts per
-theme is the ranking signal; the others describe each theme.**
+**Step R4: group into themes.** From the notes (not the raw files):
+1. **Merge repetition.** "Custo", "tokens", "limite do plano", "queimar assinatura" are one
+   theme. Name each theme in plain words, specific enough to mean something.
+2. Each post counts in ONE theme (its main one), so the counts add up to the number of posts.
+   Save the post-to-theme map as `$RUN/reddit/themes.json` (`{postid: code}`).
+3. Differences are the point: where posts agree, where they disagree, where the audience
+   disagrees with the post, and what the audience asks that nobody answered.
+4. Sentiment is a reading of the comments, not a statistic. Write proportions as rough ("most",
+   "about half") and always give n.
+
+**Signals (never merged into one score). Number of posts per theme is the ranking signal; the
+others describe each theme.**
 1. **Upvotes (what people reward).** `score` and `score/day` (age from `created_utc`, at
-   least 1 day; under 24 h is "recent"). Normalize like YouTube: **daily score per 1k members** =
+   least 1 day; under 24 h is "recent"). Normalize: **daily score per 1k members** =
    `score_per_day / (members / 1000)`; show all three and rank by the normalized one.
-2. **Comments (what people ask).** As Step 3/4.
+2. **Comments (what people ask).** As Step R2/R3.
 3. **How many subreddits cover the theme.** Count distinct subreddits and posts per theme.
-   Subreddits differ in profile (r/ClaudeCode is users of one tool, r/artificial is general),
-   so say which kind of community raised each point. Posts per theme (the ranking above) comes first.
+   Subreddits differ in profile (r/ClaudeCode is users of one tool, r/ChatGPT is general),
+   so say which kind of community raised each point.
 
-**Ranking of themes (the author's main signal).** Each post counts in ONE theme (its main one), so
-the counts add up to the number of posts. Rank themes by that count, most first, in the overview
-and in the theme sections. Subreddits marked "vitrine" in `fontes-reddit.md` (people showing their
-own projects) are not counted in the ranking: report them in a separate "Vitrine" section after
-the ranked themes. Save the post-to-theme map as `$RUN/reddit/themes.json` (`{postid: code}`) so
-the counts can be checked.
+**Ranking of themes (the author's main signal).** Rank themes by post count, most first, in the
+overview and in the theme sections. Subreddits marked "vitrine" in `fontes-reddit.md` (people
+showing their own projects) are not counted in the ranking: report them in a separate "Vitrine"
+section after the ranked themes.
 
 **Format asked (add to each theme).** One line, "Formato pedido": what commenters ask to see
 packaged (tutorial, step-by-step, repo, comparison, "how did you do it"), quoted short, or "none
 seen". It is audience demand, not a suggestion of ours.
 
-**Output.** `content/ideas/pulse-reddit-YYYY-MM-DD.md` (gitignored), in Portuguese, the same
-template as YouTube with: "Top videos by views" → "Top posts by score" (subreddit · title · score
-· age · score/day · comments), "Theme overview" sorted by posts (columns: # · theme · posts ·
-subreddits with counts · sentiment · reading), "Creators' takes" → one bullet per post (author +
-subreddit), "Videos analyzed" → "Posts analyzed" (id, upvotes, upvotes/day, comments read/total).
-Coverage line says N posts of M subreddits, K comments read, dropped humor/news per subreddit. Do
-not restate the collection rules in the report or in the reply.
+**Output.** `content/ideas/pulse-reddit-YYYY-MM-DD.md` (gitignored), in Portuguese:
 
-The report ends the theme part with an empty "Minhas notas" section. Only the author fills it
-(their own reading of each theme: keep, drop, philosophical, Sunday post, practical...). Write it
-only when the author dictates it, verbatim in substance, and never add suggestions of our own.
-The next step is the author's: crossing the Reddit ranking with the YouTube pulse to pick a theme.
-Same reply format: short summary of the ranked themes, file path, no post suggestions.
+```
+# Pulso do Reddit · DD/MM a DD/MM
+
+**Cobertura:** N posts de M subreddits, K comentários lidos, descartados humor/notícia por subreddit.
+
+## Top posts por score
+(subreddit · título · score · idade · score/dia · comentários)
+
+## Visão geral dos temas
+(tabela por posts: # · tema · posts · subreddits com contagem · sentimento · leitura)
+
+## Temas (mesma ordem da visão geral)
+### <Tema>
+- **Resumo:** 2-3 frases
+- **Score:** score/dia e por 1k membros dos posts do tema; o post de destaque
+- **Posts:** um bullet por post: `autor, r/sub, "<título>"` — enquadramento e tese
+- **Sentimento:** positivo/negativo/misto, n, por quê
+- **Comentário principal por post:** `"<citação curta>"` (score, post, link)
+- **Perguntas e objeções recorrentes:**
+- **Divergências:** post × audiência; post × post
+- **Formato pedido:**
+
+## Vitrine
+## Temas isolados
+## Perguntas sem resposta
+## Minhas notas
+## Posts analisados
+(id · upvotes · upvotes/dia · comentários lidos/total · link)
+```
+
+Do not restate the collection rules in the report or in the reply. "Minhas notas" stays empty:
+only the author fills it (their own reading of each theme: keep, drop, philosophical, Sunday
+post, practical...). Write it only when the author dictates it, verbatim in substance, and never
+add suggestions of our own. The next step is the author's: crossing the Reddit ranking with the
+YouTube pulse to pick a theme. Reply: short summary of the ranked themes, file path, no post
+suggestions.
 
 ## Rules
 
 - Never write to `knowledge/AI/` (that is `weekly-review`'s) or to `content/posts/` or
-  `content/drafts/`. Never use git.
+  `content/drafts/`. Reading `knowledge/AI/` for the confrontation in Step 5 is expected.
+  Never use git.
 - Quote comments short and attribute them (video + likes). Never present a quote as a majority view.
 - Claims about a creator come from their transcript, not from the title.
 - If a step fails and you improvise, say what you did and what you could not collect.
