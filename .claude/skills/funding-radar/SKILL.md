@@ -29,6 +29,11 @@ Output, every run:
   then regional sources (Brazil, LatAm, Europe, India, Israel), then lead-investor pages.
 - Keep a deal when: the company sells an AI product (AI is the product, not a slide), the round
   was **announced** inside the window, and it passes the regional threshold in the sources file.
+- Fastest path (learned in run 1): the live list at `aifunding.me/deals` groups rounds by week, and
+  each `aifunding.me/companies/<slug>` page carries the link to the original article. Use it to
+  find deals and their sources, then read the source itself.
+- Read pages with `curl` through the session proxy and strip the HTML to text. In run 1 the
+  WebFetch tool could not resolve any host, while `curl` could.
 - Dedupe by company + round. The same round shows up in five places; keep the best source.
 - Budget: at most 25 searches and 40 page reads per run. If the week has more deals than that,
   take every deal above the threshold and say how many smaller ones were skipped.
