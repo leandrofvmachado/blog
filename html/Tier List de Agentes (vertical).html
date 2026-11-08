@@ -1,0 +1,1101 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Tier List de Agentes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: palco único com cenas empilhadas (abertura, tier list e um exemplo por item dos níveis S e A). Uma linha do tempo controla tudo. */
+:root {
+  --bg: #0d1016;
+  --panel: #151a22;
+  --panel-2: #1c232d;
+  --line: #2a323f;
+  --fg: #eef1f6;
+  --muted: #9aa5b5;
+  --tier-s: #ff5a5f;
+  --tier-a: #ff9a3d;
+  --tier-b: #f5cf4a;
+  --tier-c: #6fd68a;
+  --tier-d: #5ab0ff;
+  --m-q: #4fd1c5;
+  --m-c: #e3cf9d;
+  --ease: cubic-bezier(.3, .7, .2, 1);
+  --display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  padding-block: 20px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 14px; }
+.frame { container: frame / inline-size; }
+.stage {
+  display: grid;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(16px, 4cqw, 44px);
+  overflow: hidden;
+}
+.scene {
+  --v-q: 0; --v-c: 0;
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(12px, 2cqw, 22px);
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .55s ease, visibility .55s;
+}
+.scene.on, .stage[data-scene="all"] .scene { opacity: 1; visibility: visible; }
+
+.eyebrow {
+  margin: 0;
+  font: 500 clamp(11px, 1.5cqw, 14px) var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Cena 0 */
+.s0 h1 { margin: 0; font: 700 clamp(24px, 5.2cqw, 54px)/1.1 var(--display); text-wrap: balance; max-width: 20ch; }
+.lede { margin: 0; max-width: 48ch; color: var(--muted); font-size: clamp(15px, 2cqw, 20px); line-height: 1.5; }
+.strip { display: flex; gap: 8px; margin-top: 6px; }
+.strip span {
+  display: grid; place-items: center;
+  width: clamp(36px, 7cqw, 68px); aspect-ratio: 1;
+  border-radius: 10px; color: #101216;
+  font: 700 clamp(16px, 3cqw, 28px) var(--display);
+  background: var(--tc);
+}
+.t-s { --tc: var(--tier-s); } .t-a { --tc: var(--tier-a); } .t-b { --tc: var(--tier-b); }
+.t-c { --tc: var(--tier-c); } .t-d { --tc: var(--tier-d); }
+
+/* Cena 1: tier list */
+.tiers { display: grid; gap: clamp(6px, 1cqw, 10px); }
+.row { display: grid; grid-template-columns: clamp(44px, 8cqw, 84px) 1fr; gap: clamp(6px, 1cqw, 10px); }
+.tile {
+  display: grid; place-items: center;
+  border-radius: 10px; background: var(--tc); color: #101216;
+  font: 700 clamp(20px, 4.2cqw, 40px) var(--display);
+  transition: opacity .5s;
+}
+.chips {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: clamp(8px, 1.3cqw, 12px);
+  border-radius: 10px; background: var(--bg); border: 1px solid var(--line);
+  min-width: 0;
+}
+.chip {
+  display: inline-flex; align-items: baseline; gap: .6em;
+  padding: .5em .85em;
+  border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line);
+  font-size: clamp(12px, 1.7cqw, 16.5px); line-height: 1.25;
+  transition: opacity .5s, transform .5s var(--ease), background .5s, border-color .5s, box-shadow .5s;
+}
+.chip small { font: 400 .72em var(--mono); color: var(--muted); border-left: 1px solid var(--line); padding-left: .6em; }
+.stage[data-scene="1"] .row { animation: rowIn .6s var(--ease) backwards; animation-delay: calc(var(--r) * .5s + .15s); }
+.stage[data-scene="1"] .chip { animation: chipIn .45s var(--ease) backwards; animation-delay: calc(var(--r) * .5s + .45s + var(--i) * .1s); }
+.stage[data-pick="1"] .chip { opacity: .25; }
+.stage[data-pick="1"] .row:not(.row-s) .tile { opacity: .3; }
+.stage[data-pick="1"] .chip.pick {
+  opacity: 1; transform: scale(1.07);
+  background: color-mix(in srgb, var(--tier-s) 24%, var(--panel-2));
+  border-color: var(--tier-s);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tier-s) 25%, transparent);
+}
+
+/* Cabeçalho dos exemplos */
+.dh { display: flex; align-items: center; gap: 14px; }
+.dh .tile { width: clamp(44px, 7cqw, 68px); aspect-ratio: 1; flex: none; }
+.dh h2 { margin: 2px 0 0; font: 700 clamp(20px, 4cqw, 40px)/1.1 var(--display); text-wrap: balance; }
+
+/* Cena 2: Modelo */
+.s2-body, .demo-body { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(16px, 3cqw, 36px); align-items: start; }
+.demo-body { grid-template-columns: 1.7fr 1fr; }
+@container frame (max-width: 640px) { .s2-body, .demo-body { grid-template-columns: 1fr; } }
+.label { margin: 0 0 8px; font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.seg, .seg3 {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr;
+  padding: 4px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line);
+}
+.seg3 { grid-template-columns: repeat(3, 1fr); }
+.thumb {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px);
+  border-radius: 9px; background: var(--fg);
+  transition: transform .8s cubic-bezier(.5, 0, .2, 1);
+}
+.seg3 .thumb { width: calc((100% - 8px) / 3); }
+.opt { position: relative; z-index: 1; display: grid; gap: 2px; padding: .75em .4em; text-align: center; color: var(--muted); transition: color .4s; }
+.opt b { font: 700 clamp(15px, 2.2cqw, 22px) var(--display); }
+.opt small { font: 400 11px var(--mono); }
+.stage[data-step="0"] .seg .o1,
+.stage[data-step="1"] .seg .o2, .stage[data-step="2"] .seg .o2, .stage[data-step="3"] .seg .o2 { color: #0d1016; }
+.stage[data-step="1"] .seg .thumb, .stage[data-step="2"] .seg .thumb, .stage[data-step="3"] .seg .thumb { transform: translateX(100%); }
+.stage[data-step="0"] .seg3 .o1, .stage[data-step="1"] .seg3 .o1,
+.stage[data-step="2"] .seg3 .o3, .stage[data-step="3"] .seg3 .o3 { color: #0d1016; }
+.stage[data-step="2"] .seg3 .thumb, .stage[data-step="3"] .seg3 .thumb { transform: translateX(200%); }
+.boost {
+  margin: 14px 0 0; padding: .65em .9em;
+  border: 1px dashed var(--m-q); border-radius: 10px;
+  color: var(--m-q); font: 500 clamp(12px, 1.7cqw, 15px) var(--mono);
+}
+.meters { display: grid; gap: 18px; }
+.meter { display: grid; gap: 9px; }
+.m-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.m-name { font-weight: 600; font-size: clamp(14px, 2cqw, 18px); }
+.tags { display: grid; justify-items: end; }
+.tags span { grid-area: 1 / 1; font: 500 13px var(--mono); color: var(--muted); }
+.track { position: relative; height: clamp(14px, 2.2cqw, 22px); border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }
+.fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 100%); border-radius: inherit; background: var(--mc); transition: width 1.1s var(--ease); }
+.meter-q { --mc: var(--m-q); --v: var(--v-q); }
+.meter-c { --mc: var(--m-c); --v: var(--v-c); }
+.pad-b { padding-bottom: 22px; }
+.limit { position: absolute; inset: -6px 0; pointer-events: none; }
+.limit::before { content: ""; position: absolute; left: 94%; top: 0; bottom: 0; border-left: 2px dashed var(--fg); }
+.limit em { position: absolute; right: 0; top: calc(100% + 2px); font: 400 11px var(--mono); font-style: normal; color: var(--muted); white-space: nowrap; }
+
+.caps { display: grid; min-height: 3.2em; }
+.caps p { grid-area: 1 / 1; margin: 0; font-size: clamp(15px, 2.1cqw, 21px); line-height: 1.4; font-weight: 500; max-width: 54ch; }
+.foot { margin: 0; font: 400 11px var(--mono); color: var(--muted); }
+
+[data-s] { opacity: 0; transition: opacity .5s; }
+.stage[data-step="0"] [data-s~="0"], .stage[data-step="1"] [data-s~="1"],
+.stage[data-step="2"] [data-s~="2"], .stage[data-step="3"] [data-s~="3"] { opacity: 1; }
+
+.stage[data-scene="2"] .s2 .dh, .stage[data-scene="2"] .agent, .stage[data-scene="2"] .meters { animation: chipIn .6s var(--ease) backwards; }
+.stage[data-scene="2"] .agent { animation-delay: .25s; }
+.stage[data-scene="2"] .meters { animation-delay: .4s; }
+.stage[data-scene="0"] .strip span { animation: chipIn .5s var(--ease) backwards; animation-delay: calc(.7s + var(--i) * .12s); }
+.stage[data-scene="0"] .s0 > * { animation: chipIn .6s var(--ease) backwards; }
+.scene.on .anim { animation: chipIn .6s var(--ease) backwards; }
+.scene.on .anim.d1 { animation-delay: .2s; }
+.scene.on .anim.d2 { animation-delay: .4s; }
+
+@keyframes rowIn { from { opacity: 0; transform: translateX(-24px); } }
+@keyframes chipIn { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+.stage.paused * { animation-play-state: paused !important; }
+
+/* Peças comuns dos exemplos */
+.viz { display: grid; gap: 14px; padding: clamp(12px, 2cqw, 20px); border-radius: 12px; background: var(--bg); border: 1px solid var(--line); min-width: 0; }
+.stack { display: grid; }
+.stack > * { grid-area: 1 / 1; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 2cqw, 18px); min-width: 0; }
+@container frame (max-width: 560px) { .cols { grid-template-columns: 1fr; } }
+.ptext { margin: 0; font: 400 clamp(13px, 1.8cqw, 16.5px)/1.5 var(--mono); }
+.ptext mark { background: color-mix(in srgb, var(--m-q) 30%, transparent); color: var(--fg); padding: 0 .25em; border-radius: 4px; }
+.pill {
+  display: inline-block; font: 500 11px var(--mono); padding: .2em .6em; border-radius: 6px; white-space: nowrap;
+}
+.bad { background: color-mix(in srgb, var(--tier-s) 22%, transparent); color: var(--tier-s); }
+.ok { background: color-mix(in srgb, var(--m-q) 20%, transparent); color: var(--m-q); }
+.warn { background: color-mix(in srgb, var(--tier-b) 20%, transparent); color: var(--tier-b); }
+.lock { background: var(--panel-2); color: var(--muted); }
+
+/* Clareza */
+.out { display: grid; gap: 9px; align-content: start; }
+.out i { display: block; height: 8px; border-radius: 4px; }
+.out-bad i { background: var(--muted); opacity: .45; }
+.out-bad i:nth-child(1) { width: 88%; transform: rotate(-1.5deg); }
+.out-bad i:nth-child(2) { width: 46%; margin-left: 14%; transform: rotate(1deg); }
+.out-bad i:nth-child(3) { width: 72%; transform: rotate(-1deg); }
+.out-bad i:nth-child(4) { width: 34%; margin-left: 30%; transform: rotate(2deg); }
+.out-bad i:nth-child(5) { width: 60%; transform: rotate(-2deg); }
+.out-good i { background: var(--m-q); }
+.out-good i:nth-child(1), .out-good i:nth-child(2), .out-good i:nth-child(3) { width: 100%; }
+.out-good i:nth-child(4) { width: 58%; }
+.out .pill { justify-self: start; }
+
+/* Esforço */
+.bubble { min-height: 2.9em; }
+.bubble p { margin: 0; font: 400 clamp(13px, 1.8cqw, 16.5px)/1.45 var(--mono); }
+.ans { display: grid; gap: 10px; }
+.ln { display: flex; align-items: center; gap: 12px; }
+.ln .bar { flex: 1; height: 8px; border-radius: 4px; background: var(--line); }
+.ln .st { min-width: 3.6em; justify-items: end; }
+
+/* Contexto relevante e Limites */
+.files { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.file {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: .55em .8em; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line);
+  font: 400 clamp(11.5px, 1.6cqw, 14.5px) var(--mono); min-width: 0;
+  transition: opacity .6s, border-color .6s;
+}
+.file span:first-child { overflow-wrap: anywhere; }
+.stage[data-step="1"] .file.rel, .stage[data-step="2"] .file.rel, .stage[data-step="3"] .file.rel { border-color: var(--m-q); }
+.stage[data-step="1"] .file.irr, .stage[data-step="2"] .file.irr, .stage[data-step="3"] .file.irr { opacity: .4; }
+.stage[data-step="2"] .file.out, .stage[data-step="3"] .file.out { opacity: .45; }
+.recv { display: grid; gap: 8px; align-content: start; padding: .7em; border-radius: 10px; border: 1px dashed var(--line); }
+.rf { padding: .45em .7em; border-radius: 8px; border: 1px solid var(--m-q); background: color-mix(in srgb, var(--m-q) 12%, transparent); font: 400 clamp(11.5px, 1.6cqw, 14.5px) var(--mono); transition-delay: calc(var(--k) * .25s); }
+.rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; align-content: start; min-height: 6em; }
+.rules li { padding: .55em .8em; border-radius: 8px; border: 1px solid var(--tier-a); background: color-mix(in srgb, var(--tier-a) 10%, transparent); font: 400 clamp(11.5px, 1.6cqw, 14.5px) var(--mono); transition-delay: calc(var(--k) * .25s); }
+
+/* Gerenciamento de contexto */
+.blocks { display: flex; flex-wrap: wrap; }
+.blk {
+  max-width: 14em; margin: 0 6px 6px 0; padding: .4em .7em; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--muted);
+  font: 400 clamp(11px, 1.5cqw, 13.5px) var(--mono); white-space: nowrap; overflow: hidden;
+  transition: opacity .7s, max-width .8s var(--ease), padding .8s var(--ease), margin .8s var(--ease), border-width .8s;
+}
+.blk.ess { border-color: var(--m-q); color: var(--fg); }
+.stage[data-step="2"] .blk.noise, .stage[data-step="3"] .blk.noise { opacity: 0; max-width: 0; padding-inline: 0; margin-right: 0; border-width: 0; }
+
+/* Progresso */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 1.5cqw, 14px); }
+@container frame (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
+.card { display: grid; align-content: start; gap: 8px; padding: .8em; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); min-width: 0; }
+.card .label { margin: 0; }
+.mono-line { margin: 0; font: 400 clamp(11.5px, 1.6cqw, 14px)/1.4 var(--mono); }
+.dots { display: flex; gap: 10px; align-items: center; min-height: 1.6em; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--m-q); }
+
+/* Organização dos agentes */
+.topos { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 1.5cqw, 14px); }
+.topo { display: grid; align-content: start; justify-items: start; gap: 10px; padding: .8em; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); min-width: 0; transition: opacity .6s, border-color .6s; }
+.topo .label { margin: 0; font-size: 11px; }
+.nodes { display: grid; gap: 8px; justify-items: center; align-content: center; width: 100%; min-height: 64px; }
+.nodes .r { display: flex; gap: 6px; }
+.node { width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--muted); background: var(--panel-2); display: grid; place-items: center; font-size: 12px; }
+.node.hi { border-color: var(--m-q); background: color-mix(in srgb, var(--m-q) 25%, transparent); color: var(--m-q); }
+.stage[data-step="2"] .topo.dim, .stage[data-step="3"] .topo.dim { opacity: .4; }
+.stage[data-step="2"] .topo.pick, .stage[data-step="3"] .topo.pick { border-color: var(--m-q); }
+
+/* Pontos (Escalar e Prefira código) */
+.dotrow { display: flex; flex-wrap: wrap; gap: clamp(6px, 1.2cqw, 10px); }
+.dot { width: clamp(18px, 3.4cqw, 30px); aspect-ratio: 1; border-radius: 50%; background: var(--muted); transition: background .6s, box-shadow .6s; }
+.stage[data-step="1"] .dot.g, .stage[data-step="2"] .dot.g, .stage[data-step="3"] .dot.g { background: var(--m-q); }
+.stage[data-step="1"] .dot.r { background: var(--tier-s); }
+.stage[data-step="2"] .dot.r, .stage[data-step="3"] .dot.r { background: var(--m-q); box-shadow: 0 0 0 3px var(--tier-b); }
+.dotrow.code .dot { background: var(--tier-b); }
+.stage[data-step="1"] .dotrow.code .dot.k, .stage[data-step="2"] .dotrow.code .dot.k, .stage[data-step="3"] .dotrow.code .dot.k { background: var(--m-q); }
+
+/* Prompt caching e formato de saída */
+.msgs { display: grid; gap: 8px; }
+.msg { display: flex; align-items: center; gap: 6px; }
+.msg b { width: 3.6em; flex: none; font: 500 12px var(--mono); color: var(--muted); }
+.tk { width: clamp(24px, 5.5cqw, 48px); height: 18px; border-radius: 5px; background: var(--tier-b); transition: background .6s; }
+.stage[data-step="2"] .tk.old, .stage[data-step="3"] .tk.old { background: var(--m-q); }
+.code { margin: 0; padding: .7em .9em; border-radius: 8px; background: var(--panel-2); font: 400 clamp(12px, 1.7cqw, 15px)/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.seg { max-width: 420px; }
+.stage { transition: border-color .6s; }
+.stage[data-mode="cost"] { border-color: var(--m-c); }
+
+/* Modo estático (movimento reduzido) */
+.stage[data-scene="all"] { display: flex; flex-direction: column; gap: 40px; }
+.stage[data-scene="all"] * { animation: none !important; }
+
+/* Navegação e controles */
+.nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.nav[hidden], .controls[hidden] { display: none; }
+.nav button { min-width: 0; padding: .4em .8em; font-size: 13px; color: var(--muted); }
+.nav button[aria-current="true"] { color: #0d1016; background: var(--fg); border-color: var(--fg); }
+.controls { display: flex; align-items: center; gap: 10px; }
+button {
+  font: 500 14px var(--body); color: var(--fg);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: .6em 1em; cursor: pointer; min-width: 6.5em;
+}
+button:hover { background: var(--panel-2); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--m-q); outline-offset: 2px; }
+input[type="range"] { flex: 1; min-width: 0; accent-color: var(--m-q); }
+@media (prefers-reduced-motion: reduce) { .scene, .fill, .thumb, .chip, .tile, .blk, .file, [data-s] { transition: none; } }
+</style>
+<style>
+/* Versão vertical 9:16: viewport 450x800 */
+html,body{margin:0;height:100%;overflow:hidden}
+body{padding:0!important}
+.wrap{max-width:none;height:100vh;display:block}
+.frame,.stage{height:100vh}
+.stage{border:0;border-radius:0;padding:28px 22px}
+.nav,.controls{display:none!important}
+</style>
+
+<main class="wrap">
+  <div class="frame">
+    <div class="stage" id="stage" data-scene="0" data-step="0" data-pick="0">
+
+      <!-- 0 · abertura -->
+      <section class="scene s0" aria-label="Abertura">
+        <p class="eyebrow">Agentes de IA · Qualidade</p>
+        <h1>O que mais pesa na qualidade do seu agente</h1>
+        <p class="lede">Uma tier list, do S ao D. Depois, um exemplo animado de cada item e, no fim, o custo.</p>
+        <div class="strip" aria-hidden="true">
+          <span class="t-s" style="--i:0">S</span><span class="t-a" style="--i:1">A</span><span class="t-b" style="--i:2">B</span><span class="t-c" style="--i:3">C</span><span class="t-d" style="--i:4">D</span>
+        </div>
+      </section>
+
+      <!-- 1 · tier list -->
+      <section class="scene s1" aria-label="Tier list de qualidade">
+        <p class="eyebrow">Tier list · qualidade</p>
+        <div class="tiers">
+          <div class="row row-s t-s" style="--r:0">
+            <div class="tile">S</div>
+            <div class="chips">
+              <span class="chip pick" style="--i:0">Modelo</span>
+              <span class="chip" style="--i:1">Clareza no objetivo final <small>prompt</small></span>
+            </div>
+          </div>
+          <div class="row t-a" style="--r:1">
+            <div class="tile">A</div>
+            <div class="chips">
+              <span class="chip" style="--i:0">Esforço</span>
+              <span class="chip" style="--i:1">Contexto relevante <small>prompt</small></span>
+              <span class="chip" style="--i:2">Limites <small>prompt</small></span>
+              <span class="chip" style="--i:3">Gerenciamento de contexto</span>
+              <span class="chip" style="--i:4">Progresso, estado e verificações</span>
+            </div>
+          </div>
+          <div class="row t-b" style="--r:2">
+            <div class="tile">B</div>
+            <div class="chips">
+              <span class="chip" style="--i:0">Organização dos agentes</span>
+              <span class="chip" style="--i:1">Ferramentas</span>
+              <span class="chip" style="--i:2">Escalar</span>
+            </div>
+          </div>
+          <div class="row t-c" style="--r:3">
+            <div class="tile">C</div>
+            <div class="chips">
+              <span class="chip" style="--i:0">Formato de saída <small>prompt</small></span>
+            </div>
+          </div>
+          <div class="row t-d" style="--r:4">
+            <div class="tile">D</div>
+            <div class="chips">
+              <span class="chip" style="--i:0">Prefira código</span>
+              <span class="chip" style="--i:1">Prompt caching</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2 · Modelo -->
+      <section class="scene s2" aria-label="Exemplo: trocar o modelo">
+        <div class="dh">
+          <div class="tile t-s">S</div>
+          <div>
+            <p class="eyebrow">Nível S · 1 de 7</p>
+            <h2>Modelo</h2>
+          </div>
+        </div>
+        <div class="s2-body">
+          <div class="agent">
+            <p class="label">Seu agente roda em</p>
+            <div class="seg">
+              <span class="thumb"></span>
+              <span class="opt o1"><b>Opus</b><small>ou Fable, Astra</small></span>
+              <span class="opt o2"><b>Sonnet</b><small>ou Sol</small></span>
+            </div>
+            <p class="boost" data-s="3">+ prompt claro: objetivo, contexto, exemplos</p>
+          </div>
+          <div class="meters">
+            <div class="meter meter-q pad-b">
+              <div class="m-top">
+                <span class="m-name">Qualidade</span>
+                <span class="tags"><span data-s="0">máxima</span><span data-s="1 2">boa</span><span data-s="3">quase no teto</span></span>
+              </div>
+              <div class="track">
+                <i class="fill"></i>
+                <span class="limit" data-s="2 3"><em>teto do modelo menor</em></span>
+              </div>
+            </div>
+            <div class="meter meter-c">
+              <div class="m-top">
+                <span class="m-name">Custo</span>
+                <span class="tags"><span data-s="0">alto</span><span data-s="1 2 3">baixo</span></span>
+              </div>
+              <div class="track"><i class="fill"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="caps">
+          <p data-s="0">Hoje o agente roda no Opus: qualidade máxima, custo alto.</p>
+          <p data-s="1">Troque para o Sonnet: o custo despenca e a qualidade cai só um pouco.</p>
+          <p data-s="2">Até onde dá para levar os resultados de um modelo inferior?</p>
+          <p data-s="3">Existe um limite, mas com um prompt claro o agente gasta menos e mantém quase toda a qualidade.</p>
+        </div>
+        <p class="foot">Barras ilustrativas, sem medições.</p>
+      </section>
+
+      <!-- 3 · Clareza no objetivo final -->
+      <section class="scene s3" aria-label="Exemplo: clareza no objetivo final">
+        <div class="dh anim">
+          <div class="tile t-s">S</div>
+          <div>
+            <p class="eyebrow">Nível S · 2 de 7 · prompt</p>
+            <h2>Clareza no objetivo final</h2>
+          </div>
+        </div>
+        <div class="demo-body">
+          <div class="viz anim d1">
+            <div class="cols">
+              <div>
+                <p class="label">Prompt</p>
+                <div class="stack">
+                  <p class="ptext" data-s="0 1">“Melhore isso aí.”</p>
+                  <p class="ptext" data-s="2 3">“<mark>Objetivo final:</mark> um resumo de 1 página para a diretoria decidir se renova o contrato.”</p>
+                </div>
+              </div>
+              <div>
+                <p class="label">Resultado</p>
+                <div class="stack">
+                  <div class="out out-bad" data-s="0 1"><i></i><i></i><i></i><i></i><i></i><span class="pill bad" data-s="1">sem foco</span></div>
+                  <div class="out out-good" data-s="2 3"><i></i><i></i><i></i><i></i><span class="pill ok">decisão: renovar</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="meters anim d2">
+            <div class="meter meter-q"><div class="m-top"><span class="m-name">Qualidade</span></div><div class="track"><i class="fill"></i></div></div>
+          </div>
+        </div>
+        <div class="caps">
+          <p data-s="0">Sem objetivo claro, o modelo adivinha o que é “melhor”.</p>
+          <p data-s="1">O resultado vai para qualquer lado, e você refaz.</p>
+          <p data-s="2">Diga o objetivo final da tarefa e para quem ela serve.</p>
+          <p data-s="3">O mesmo modelo entrega algo focado. É o item de prompt que mais pesa.</p>
+        </div>
+        <p class="foot">Barras ilustrativas, sem medições.</p>
+      </section>
+
+      <!-- 4 · Esforço -->
+      <section class="scene s4" aria-label="Exemplo: esforço">
+        <div class="dh anim">
+          <div class="tile t-a">A</div>
+          <div>
+            <p class="eyebrow">Nível A · 3 de 7</p>
+            <h2>Esforço</h2>
+          </div>
+        </div>
+        <div class="demo-body">
+          <div class="viz anim d1">
+            <div>
+              <p class="label">Esforço do modelo</p>
+              <div class="seg3">
+                <span class="thumb"></span>
+                <span class="opt o1"><b>Baixo</b></span>
+                <span class="opt o2"><b>Médio</b></span>
+                <span class="opt o3"><b>Alto</b></span>
+              </div>
+            </div>
+            <div class="bubble stack">
+              <p data-s="0 1">Modo rápido: responde de primeira.</p>
+              <p data-s="2 3">“O negócio ficou sério.” O modelo confere antes de responder.</p>
+            </div>
+            <div class="ans">
+              <div class="ln"><i class="bar"></i><span class="pill ok">ok</span></div>
+              <div class="ln"><i class="bar"></i><span class="st stack"><span class="pill bad" data-s="0 1">erro</span><span class="pill ok" data-s="2 3">ok</span></span></div>
+              <div class="ln"><i class="bar"></i><span class="pill ok">ok</span></div>
+              <div class="ln"><i class="bar"></i><span class="st stack"><span class="pill bad" data-s="0 1">erro</span><span class="pill ok" data-s="2 3">ok</span></span></div>
+            </div>
+          </div>
+          <div class="meters anim d2">
+            <div class="meter meter-q"><div class="m-top"><span class="m-name">Qualidade</span></div><div class="track"><i class="fill"></i></div></div>
+          </div>
+        </div>
+        <div class="caps">
+          <p data-s="0">No esforço baixo, o modelo responde rápido.</p>
+          <p data-s="1">Detalhes escorregam: números errados, itens esquecidos.</p>
+          <p data-s="2">Suba o esforço quando a tarefa ficar séria.</p>
+          <p data-s="3">É o mais próximo que temos de “não cometa erros”. Esforço é quase um feeling.</p>
+        </div>
+        <p class="foot">Barras ilustrativas, sem medições.</p>
+      </section>
+
+      <!-- 5 · Contexto relevante -->
+      <section class="scene s5" aria-label="Exemplo: contexto relevante">
+        <div class="dh anim">
+          <div class="tile t-a">A</div>
+          <div>
+            <p class="eyebrow">Nível A · 4 de 7 · prompt</p>
+            <h2>Contexto relevante</h2>
+          </div>
+        </div>
+        <div class="demo-body">
+          <div class="viz anim d1">
+            <div class="cols">
+              <div>
+                <p class="label">Arquivos da empresa</p>
+                <ul class="files">
+                  <li class="file rel"><span>contrato_2025.pdf</span></li>
+                  <li class="file rel"><span>historico_cliente.md</span></li>
+                  <li class="file irr"><span>fotos_evento.zip</span></li>
+                  <li class="file irr"><span>planilha_2019.xlsx</span></li>
+                </ul>
+              </div>
+              <div>
+                <p class="label">O que o modelo recebe</p>
+                <div class="recv">
+                  <p class="ptext">Pedido: “Renove o contrato deste cliente.”</p>
+                  <div class="rf" data-s="2 3" style="--k:0">contrato_2025.pdf</div>
+                  <div class="rf" data-s="2 3" style="--k:1">historico_cliente.md</div>
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <p class="ptext" data-s="0 1"><span class="pill bad">genérica</span> Resposta sem prazos nem dados do cliente.</p>
+              <p class="ptext" data-s="2 3"><span class="pill ok">fundamentada</span> Resposta usa a cláusula 4 e o histórico do cliente.</p>
+            </div>
+          </div>
+          <div class="meters anim d2">
+            <div class="meter meter-q"><div class="m-top"><span class="m-name">Qualidade</span></div><div class="track"><i class="fill"></i></div></div>
+          </div>
+        </div>
+        <div class="caps">
+          <p data-s="0">Só com o pedido, o modelo não sabe nada do seu cliente.</p>
+          <p data-s="1">Separe os arquivos e documentos que importam para esta tarefa.</p>
+          <p data-s="2">Entregue só esses ao modelo, junto com o pedido.</p>
+          <p data-s="3">Com o contexto certo, a resposta deixa de ser genérica.</p>
+        </div>
+        <p class="foot">Barras ilustrativas, sem medições.</p>
+      </section>
+
+      <!-- 6 · Limites -->
+      <section class="scene s6" aria-label="Exemplo: limites">
+        <div class="dh anim">
+          <div class="tile t-a">A</div>
+          <div>
+            <p class="eyebrow">Nível A · 5 de 7 · prompt</p>
+            <h2>Limites</h2>
+          </div>
+        </div>
+        <div class="demo-body">
+          <div class="viz anim d1">
+            <div class="cols">
+              <div>
+                <p class="label">Limites no prompt</p>
+                <ul class="rules">
+                  <li data-s="2 3" style="--k:0">Só altere a pasta pagamentos/</li>
+                  <li data-s="2 3" style="--k:1">Não adicione dependências</li>
+                  <li data-s="2 3" style="--k:2">Não mexa no deploy</li>
+                </ul>
+              </div>
+              <div>
+                <p class="label">Arquivos do projeto</p>
+                <ul class="files">
+                  <li class="file in"><span>pagamentos/checkout.py</span><span class="stack"><span class="pill warn" data-s="0 1">alterado</span><span class="pill ok" data-s="2 3">alterado</span></span></li>
+                  <li class="file in"><span>pagamentos/taxas.py</span><span class="stack"><span class="pill warn" data-s="0 1">alterado</span><span class="pill ok" data-s="2 3">alterado</span></span></li>
+                  <li class="file out"><span>login/sessao.py</span><span class="stack"><span class="pill warn" data-s="0 1">alterado</span><span class="pill lock" data-s="2 3">intacto</span></span></li>
+                  <li class="file out"><span>infra/deploy.yml</span><span class="stack"><span class="pill warn" data-s="0 1">alterado</span><span class="pill lock" data-s="2 3">intacto</span></span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="meters anim d2">
+            <div class="meter meter-q"><div class="m-top"><span class="m-name">Qualidade</span></div><div class="track"><i class="fill"></i></div></div>
+          </div>
+        </div>
+        <div class="caps">
+          <p data-s="0">Peça para corrigir a taxa de checkout, sem dizer até onde ir.</p>
+          <p data-s="1">O agente corrige e, de brinde, mexe no login e no deploy.</p>
+          <p data-s="2">Diga o que pode e o que não pode ser tocado.</p>
+          <p data-s="3">Com limites claros, só o que importa muda.</p>
+        </div>
+        <p class="foot">Barras ilustrativas, sem medições.</p>
+      </section>
+
+      <!-- 7 · Gerenciamento de contexto -->
+      <section class="scene s7" aria-label="Exemplo: gerenciamento de contexto">
+        <div class="dh anim">
+          <div class="tile t-a">A</div>
+          <div>
+            <p class="eyebrow">Nível A · 6 de 7</p>
+            <h2>Gerenciamento de contexto</h2>
+          </div>
+        </div>
+        <div class="demo-body">
+          <div class="viz anim d1">
+            <p class="label" style="margin:0">Janela de contexto</p>
+            <div class="blocks">
+              <span class="blk noise">log antigo</span><span class="blk ess">pedido</span><span class="blk noise">e-mail</span><span class="blk ess">regras</span>
+              <span class="blk noise">ata 2021</span><span class="blk noise">rascunho</span><span class="blk ess">doc-chave</span><span class="blk noise">anexo 14</span>
+              <span class="blk noise">thread</span><span class="blk ess">exemplo</span><span class="blk noise">print</span><span class="blk noise">backup</span>
+            </div>
+          </div>
+          <div class="meters anim d2">
+            <div class="meter meter-q"><div class="m-top"><span class="m-name">Qualidade</span></div><div class="track"><i class="fill"></i></div></div>
+            <div class="meter meter-c"><div class="m-top"><span class="m-name">Contexto usado</span></div><div class="track"><i class="fill"></i></div></div>
+          </div>
+        </div>
+        <div class="caps">
+          <p data-s="0">O modelo lê tudo que você der e não consegue editar o contexto.</p>
+          <p data-s="1">Quanto maior o contexto, mais difícil ser objetivo e fazer exatamente o que foi pedido.</p>
+          <p data-s="2">Quem limita é você: tire o que não ajuda a terminar a tarefa.</p>
+          <p data-s="3">Menos contexto, resposta mais focada. Errar aqui piora a qualidade e aumenta o custo.</p>
+        </div>
+        <p class="foot">Barras ilustrativas, sem medições.</p>
+      </section>
+
+      <!-- 8 · Progresso, estado e verificações -->
+      <section class="scene s8" aria-label="Exemplo: progresso, estado e verificações">
+        <div class="dh anim">
+          <div class="tile t-a">A</div>
+          <div>
+            <p class="eyebrow">Nível A · 7 de 7 · tarefas longas</p>
+            <h2>Progresso, estado e verificações</h2>
+          </div>
+        </div>
+        <div class="demo-body">
+          <div class="viz anim d1">
+            <div class="stack" style="min-height:1.8em">
+              <p class="mono-line" data-s="0 1"><span class="pill bad">cedo demais</span> O modelo dá a tarefa como pronta antes de terminar.</p>
+              <p class="mono-line" data-s="2"><span class="pill warn">em andamento</span> O modelo se guia pelos arquivos fora da sessão.</p>
+              <p class="mono-line" data-s="3"><span class="pill ok">concluída</span> Todas as etapas feitas e verificadas.</p>
+            </div>
+            <div class="cards">
+              <div class="card" data-s="1 2 3">
+                <p class="label">git</p>
+                <div class="dots"><i></i><i data-s="2 3"></i><i data-s="3"></i></div>
+                <p class="mono-line" style="color:var(--muted)">voltar atrás se um teste der errado</p>
+              </div>
+              <div class="card" data-s="1 2 3">
+                <p class="label">progress.md</p>
+                <div class="stack">
+                  <p class="mono-line" data-s="1">Etapa 2 de 5: escrever testes</p>
+                  <p class="mono-line" data-s="2">Etapa 4 de 5: revisar</p>
+                  <p class="mono-line" data-s="3">Etapa 5 de 5: verificado</p>
+                </div>
+                <p class="mono-line" style="color:var(--muted)">curto: o novo sobrescreve o antigo</p>
+              </div>
+              <div class="card" data-s="1 2 3">
+                <p class="label">history.md</p>
+                <p class="mono-line" data-s="1 2 3">+ criou testes de taxa</p>
+                <p class="mono-line" data-s="2 3">+ corrigiu arredondamento</p>
+                <p class="mono-line" data-s="3">+ rodou todos os testes</p>
+              </div>
+            </div>
+          </div>
+          <div class="meters anim d2">
+            <div class="meter meter-q"><div class="m-top"><span class="m-name">Qualidade</span></div><div class="track"><i class="fill"></i></div></div>
+            <div class="meter meter-c"><div class="m-top"><span class="m-name">Tarefa concluída</span></div><div class="track"><i class="fill"></i></div></div>
+          </div>
+        </div>
+        <div class="caps">
+          <p data-s="0">Em tarefa longa, o modelo se perde, para sem motivo e faz perguntas que não devia.</p>
+          <p data-s="1">Documentos fora da sessão guiam o modelo: git, progress.md e history.md.</p>
+          <p data-s="2">O progress.md é sobrescrito e o history.md só cresce, sem morar no contexto.</p>
+          <p data-s="3">O modelo só encerra quando as etapas estão feitas e verificadas.</p>
+        </div>
+        <p class="foot">Barras ilustrativas, sem medições.</p>
+      </section>
+
+      <!-- 9 · Organização dos agentes -->
+      <section class="scene s9" aria-label="Exemplo: organização dos agentes">
+        <div class="dh anim">
+          <div class="tile t-b">B</div>
+          <div>
+            <p class="eyebrow">Nível B</p>
+            <h2>Organização dos agentes</h2>
+          </div>
+        </div>
+        <div class="demo-body">
+          <div class="viz anim d1">
+            <div class="topos">
+              <div class="topo pick">
+                <p class="label">Loop simples</p>
+                <div class="nodes"><span class="node hi">↻</span></div>
+                <span class="pill ok" data-s="2 3">garantido</span>
+              </div>
+              <div class="topo dim">
+                <p class="label">Hierárquico</p>
+                <div class="nodes"><span class="node"></span><div class="r"><span class="node"></span><span class="node"></span><span class="node"></span></div></div>
+                <span class="pill warn" data-s="1 2 3">contexto ×4</span>
+              </div>
+              <div class="topo dim">
+                <p class="label">Paralelo</p>
+                <div class="nodes"><div class="r"><span class="node"></span><span class="node"></span><span class="node"></span></div></div>
+                <span class="pill warn" data-s="1 2 3">contexto ×3</span>
+              </div>
+            </div>
+          </div>
+          <div class="meters anim d2">
+            <div class="meter meter-q"><div class="m-top"><span class="m-name">Qualidade</span></div><div class="track"><i class="fill"></i></div></div>
+          </div>
+        </div>
+        <div class="caps">
+          <p data-s="0">Três jeitos de organizar agentes.</p>
+          <p data-s="1">Vários agentes repetem o contexto.</p>
+          <p data-s="2">Loop simples é a escolha mais garantida.</p>
+          <p data-s="3">Sem custo extra e sem perder informação.</p>
+        </div>
+        <p class="foot">Barras ilustrativas.</p>
+      </section>
+
+      <!-- 10 · Ferramentas -->
+      <section class="scene s10" aria-label="Exemplo: ferramentas">
+        <div class="dh anim">
+          <div class="tile t-b">B</div>
+          <div>
+            <p class="eyebrow">Nível B</p>
+            <h2>Ferramentas</h2>
+          </div>
+        </div>
+        <div class="demo-body">
+          <div class="viz anim d1">
+            <p class="label" style="margin:0">Ferramentas do agente</p>
+            <div class="blocks">
+              <span class="blk noise">MCP 2</span><span class="blk ess">banco + manual</span><span class="blk noise">MCP 3</span><span class="blk noise">MCP 4</span>
+              <span class="blk ess">Google Drive</span><span class="blk noise">MCP 5</span><span class="blk noise">MCP 6</span><span class="blk ess">1 MCP</span>
+              <span class="blk noise">MCP 7</span><span class="blk noise">MCP 8</span>
+            </div>
+          </div>
+          <div class="meters anim d2">
+            <div class="meter meter-q"><div class="m-top"><span class="m-name">Qualidade</span></div><div class="track"><i class="fill"></i></div></div>
+            <div class="meter meter-c"><div class="m-top"><span class="m-name">Contexto livre</span></div><div class="track"><i class="fill"></i></div></div>
+          </div>
+        </div>
+        <div class="caps">
+          <p data-s="0">Muitas ferramentas conectadas.</p>
+          <p data-s="1">Cada uma come contexto.</p>
+          <p data-s="2">Poucas, bem explicadas.</p>
+          <p data-s="3">Sobra mais contexto para trabalhar.</p>
+        </div>
+        <p class="foot">Barras ilustrativas.</p>
+      </section>
+
+      <!-- 11 · Escalar -->
+      <section class="scene s11" aria-label="Exemplo: escalar">
+        <div class="dh anim">
+          <div class="tile t-b">B</div>
+          <div>
+            <p class="eyebrow">Nível B</p>
+            <h2>Escalar</h2>
+          </div>
+        </div>
+        <div class="demo-body">
+          <div class="viz anim d1">
+            <div class="dotrow">
+              <span class="dot g"></span><span class="dot g"></span><span class="dot g"></span><span class="dot g"></span><span class="dot g"></span><span class="dot g"></span>
+              <span class="dot r"></span><span class="dot r"></span><span class="dot r"></span><span class="dot r"></span>
+            </div>
+            <div class="stack" style="min-height:1.8em">
+              <p class="mono-line" data-s="0">10 pedidos no Haiku</p>
+              <p class="mono-line" data-s="1"><span class="pill ok">6 bons</span> <span class="pill bad">4 ruins</span></p>
+              <p class="mono-line" data-s="2 3">Os 4 ruins tentam de novo no Sonnet</p>
+            </div>
+          </div>
+          <div class="meters anim d2">
+            <div class="meter meter-q"><div class="m-top"><span class="m-name">Qualidade</span></div><div class="track"><i class="fill"></i></div></div>
+            <div class="meter meter-c pad-b">
+              <div class="m-top"><span class="m-name">Custo</span></div>
+              <div class="track"><i class="fill"></i><span class="limit" data-s="2 3"><em>tudo no Sonnet</em></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="caps">
+          <p data-s="0">O agente do João roda no Haiku, para economizar.</p>
+          <p data-s="1">Parte das respostas sai ruim.</p>
+          <p data-s="2">Só essas tentam de novo no Sonnet.</p>
+          <p data-s="3">A qualidade sobe sem mandar tudo para o modelo 20x mais caro.</p>
+        </div>
+        <p class="foot">Barras ilustrativas.</p>
+      </section>
+
+      <!-- 12 · Formato de saída -->
+      <section class="scene s12" aria-label="Exemplo: formato de saída">
+        <div class="dh anim">
+          <div class="tile t-c">C</div>
+          <div>
+            <p class="eyebrow">Nível C · prompt</p>
+            <h2>Formato de saída</h2>
+          </div>
+        </div>
+        <div class="demo-body">
+          <div class="viz anim d1">
+            <div class="cols">
+              <div>
+                <p class="label">Prompt</p>
+                <div class="stack">
+                  <p class="ptext" data-s="0 1">“Classifique este ticket.”</p>
+                  <p class="ptext" data-s="2 3">“Classifique este ticket. <mark>Responda em JSON: categoria e prioridade.</mark>”</p>
+                </div>
+              </div>
+              <div>
+                <p class="label">Resultado</p>
+                <div class="stack">
+                  <p class="ptext" data-s="0 1" style="color:var(--muted)">Parece um problema de cobrança. Eu diria que é bem urgente, talvez prioridade alta…</p>
+                  <pre class="code" data-s="2 3">{ "categoria": "cobrança",
+  "prioridade": "alta" }</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="meters anim d2">
+            <div class="meter meter-q"><div class="m-top"><span class="m-name">Qualidade</span></div><div class="track"><i class="fill"></i></div></div>
+          </div>
+        </div>
+        <div class="caps">
+          <p data-s="0">Sem formato, a resposta vem solta.</p>
+          <p data-s="1">Difícil de usar em código.</p>
+          <p data-s="2">Peça o formato de saída.</p>
+          <p data-s="3">Muda pouco a qualidade.</p>
+        </div>
+        <p class="foot">Barras ilustrativas.</p>
+      </section>
+
+      <!-- 13 · Troca para o custo -->
+      <section class="scene s13" aria-label="Troca para o custo">
+        <p class="eyebrow anim">Mesma tier list, outro eixo</p>
+        <div class="seg anim d1" style="width:100%">
+          <span class="thumb"></span>
+          <span class="opt o1"><b>Qualidade</b><small>feito</small></span>
+          <span class="opt o2"><b>Custo</b><small>agora</small></span>
+        </div>
+        <div class="tiers" data-s="2 3" style="max-width:640px">
+          <div class="row t-a"><div class="tile">A</div><div class="chips"><span class="chip">Prompt caching</span></div></div>
+          <div class="row t-b"><div class="tile">B</div><div class="chips"><span class="chip">Prefira código</span></div></div>
+        </div>
+        <div class="caps">
+          <p data-s="0">Qualidade: feito.</p>
+          <p data-s="1">Agora, o custo.</p>
+          <p data-s="2 3">Só o que é específico do custo.</p>
+        </div>
+      </section>
+
+      <!-- 14 · Prefira código -->
+      <section class="scene s14" aria-label="Exemplo: prefira código">
+        <div class="dh anim">
+          <div class="tile t-b">B</div>
+          <div>
+            <p class="eyebrow">Custo · nível B</p>
+            <h2>Prefira código</h2>
+          </div>
+        </div>
+        <div class="demo-body">
+          <div class="viz anim d1">
+            <p class="label" style="margin:0">Triagem de tickets</p>
+            <div class="dotrow code">
+              <span class="dot k"></span><span class="dot k"></span><span class="dot k"></span><span class="dot k"></span><span class="dot k"></span><span class="dot k"></span><span class="dot k"></span><span class="dot k"></span>
+              <span class="dot l"></span><span class="dot l"></span>
+            </div>
+            <div class="stack" style="min-height:1.8em">
+              <p class="mono-line" data-s="0"><span class="pill warn">IA</span> 10 chamadas</p>
+              <p class="mono-line" data-s="1"><span class="pill ok">código</span> regex + heurística resolvem 8</p>
+              <p class="mono-line" data-s="2 3"><span class="pill warn">IA</span> 2 chamadas</p>
+            </div>
+          </div>
+          <div class="meters anim d2">
+            <div class="meter meter-c"><div class="m-top"><span class="m-name">Custo</span></div><div class="track"><i class="fill"></i></div></div>
+          </div>
+        </div>
+        <div class="caps">
+          <p data-s="0">A IA lê cada ticket.</p>
+          <p data-s="1">Código resolve o que dá.</p>
+          <p data-s="2">A IA fica só com o resto.</p>
+          <p data-s="3">Mais barato e mais rápido.</p>
+        </div>
+        <p class="foot">Barras ilustrativas.</p>
+      </section>
+
+      <!-- 15 · Prompt caching -->
+      <section class="scene s15" aria-label="Exemplo: prompt caching">
+        <div class="dh anim">
+          <div class="tile t-a">A</div>
+          <div>
+            <p class="eyebrow">Custo · nível A</p>
+            <h2>Prompt caching</h2>
+          </div>
+        </div>
+        <div class="demo-body">
+          <div class="viz anim d1">
+            <p class="label" style="margin:0">Tokens enviados a cada mensagem</p>
+            <div class="msgs">
+              <div class="msg"><b>msg 1</b><span class="tk"></span></div>
+              <div class="msg"><b>msg 2</b><span class="tk old"></span><span class="tk"></span></div>
+              <div class="msg"><b>msg 3</b><span class="tk old"></span><span class="tk old"></span><span class="tk"></span></div>
+              <div class="msg"><b>msg 4</b><span class="tk old"></span><span class="tk old"></span><span class="tk old"></span><span class="tk"></span></div>
+            </div>
+            <div class="stack" style="min-height:1.8em">
+              <p class="mono-line" data-s="0 1"><span class="pill warn">preço cheio</span> tudo é reenviado</p>
+              <p class="mono-line" data-s="2 3"><span class="pill ok">cache</span> ler custa 10% do preço</p>
+            </div>
+          </div>
+          <div class="meters anim d2">
+            <div class="meter meter-c"><div class="m-top"><span class="m-name">Custo</span></div><div class="track"><i class="fill"></i></div></div>
+          </div>
+        </div>
+        <div class="caps">
+          <p data-s="0">Em conversa longa, cada mensagem reenvia tudo.</p>
+          <p data-s="1">Os tokens de entrada dominam o custo.</p>
+          <p data-s="2">A API reaproveita o que já foi processado.</p>
+          <p data-s="3">Uma das coisas que mais baixa o preço.</p>
+        </div>
+        <p class="foot">Barras ilustrativas.</p>
+      </section>
+
+    </div>
+  </div>
+
+  <nav class="nav" id="nav" aria-label="Capítulos">
+    <button type="button" data-i="1">Tier list</button>
+    <button type="button" data-i="2">Modelo</button>
+    <button type="button" data-i="3">Clareza</button>
+    <button type="button" data-i="4">Esforço</button>
+    <button type="button" data-i="5">Contexto relevante</button>
+    <button type="button" data-i="6">Limites</button>
+    <button type="button" data-i="7">Gerenc. de contexto</button>
+    <button type="button" data-i="8">Progresso</button>
+    <button type="button" data-i="9">Agentes</button>
+    <button type="button" data-i="10">Ferramentas</button>
+    <button type="button" data-i="11">Escalar</button>
+    <button type="button" data-i="12">Formato</button>
+    <button type="button" data-i="13">Custo</button>
+    <button type="button" data-i="14">Código</button>
+    <button type="button" data-i="15">Caching</button>
+  </nav>
+
+  <div class="controls" id="controls">
+    <button type="button" id="play">Pausar</button>
+    <button type="button" id="restart">Reiniciar</button>
+    <input type="range" id="seek" min="0" max="181500" step="50" value="0" aria-label="Linha do tempo">
+  </div>
+</main>
+
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var seek = document.getElementById('seek');
+  var playBtn = document.getElementById('play');
+  var restartBtn = document.getElementById('restart');
+  var controls = document.getElementById('controls');
+  var nav = document.getElementById('nav');
+  var scenes = stage.querySelectorAll('.scene');
+
+  // início de cada cena (ms): abertura, tier list, Modelo e os seis exemplos
+  var S = [0, 2600, 10800, 27500, 41500, 55500, 69500, 83500, 97500, 111500, 122000, 132500, 143000, 153500, 160500, 171000];
+  var END = 181500, PICK = 8200;
+  var SHORT = [0, 2200, 4800, 7400];
+  var OFF = { 2: [0, 3200, 7200, 11200], 9: SHORT, 10: SHORT, 11: SHORT, 12: SHORT, 13: [0, 1800, 3600, 5200], 14: SHORT, 15: SHORT };
+  var DEF = [0, 3000, 6500, 10000];
+  // valores ilustrativos das barras por cena e passo
+  var V = {
+    2: { q: [.97, .82, .82, .92], c: [1, .34, .34, .36] },
+    3: { q: [.35, .35, .9, .9] },
+    4: { q: [.55, .55, .88, .88] },
+    5: { q: [.4, .4, .88, .88] },
+    6: { q: [.4, .4, .87, .87] },
+    7: { q: [.45, .45, .9, .9], c: [1, 1, .33, .33] },
+    8: { q: [.35, .35, .7, .9], c: [.4, .4, .8, 1] },
+    9: { q: [.6, .6, .85, .85] },
+    10: { q: [.5, .5, .85, .85], c: [.25, .25, .7, .7] },
+    11: { q: [.6, .6, .9, .9], c: [.12, .12, .25, .25] },
+    12: { q: [.7, .7, .78, .78] },
+    14: { c: [1, 1, .2, .2] },
+    15: { c: [1, 1, .32, .32] }
+  };
+
+  function applyBars(i, step) {
+    var v = V[i];
+    if (!v) return;
+    if (v.q) scenes[i].style.setProperty('--v-q', v.q[step]);
+    if (v.c) scenes[i].style.setProperty('--v-c', v.c[step]);
+  }
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    stage.dataset.scene = 'all';
+    stage.dataset.step = '3';
+    stage.dataset.pick = '0';
+    for (var k in V) applyBars(Number(k), 3);
+    controls.hidden = true;
+    nav.hidden = true;
+    return;
+  }
+
+  var time = 0, playing = true, userPaused = false, last = 0, raf = 0;
+  var shown = { scene: -1, step: -1 };
+
+  function setAttr(name, value) {
+    value = String(value);
+    if (stage.dataset[name] !== value) stage.dataset[name] = value;
+  }
+
+  function render() {
+    var scene = 0, i, step = 0;
+    for (i = S.length - 1; i >= 0; i--) { if (time >= S[i]) { scene = i; break; } }
+    if (scene >= 2) {
+      var offs = OFF[scene] || DEF, rel = time - S[scene];
+      for (i = offs.length - 1; i >= 0; i--) { if (rel >= offs[i]) { step = i; break; } }
+    }
+    var pick = (scene === 1 && time >= PICK) ? 1 : 0;
+    setAttr('scene', scene);
+    setAttr('pick', pick);
+    setAttr('step', step);
+    setAttr('mode', (scene >= 14 || (scene === 13 && step >= 1)) ? 'cost' : 'q');
+    if (shown.scene !== scene) {
+      for (i = 0; i < scenes.length; i++) scenes[i].classList.toggle('on', i === scene);
+      var btns = nav.querySelectorAll('button');
+      for (i = 0; i < btns.length; i++) btns[i].setAttribute('aria-current', Number(btns[i].dataset.i) === scene ? 'true' : 'false');
+    }
+    if (shown.scene !== scene || shown.step !== step) applyBars(scene, step);
+    shown.scene = scene; shown.step = step;
+    seek.value = time;
+    stage.classList.toggle('paused', userPaused);
+    playBtn.textContent = playing ? 'Pausar' : (time >= END ? 'Reproduzir' : 'Continuar');
+  }
+
+  function frame(ts) {
+    if (!last) last = ts;
+    var dt = ts - last;
+    last = ts;
+    if (playing) {
+      time = Math.min(END, time + dt);
+      if (time >= END) playing = false;
+    }
+    render();
+    raf = playing ? requestAnimationFrame(frame) : 0;
+  }
+
+  function start() {
+    cancelAnimationFrame(raf);
+    last = 0;
+    raf = requestAnimationFrame(frame);
+  }
+
+  function jump(t) {
+    time = t;
+    playing = true; userPaused = false;
+    shown.scene = -1;
+    for (var i = 0; i < scenes.length; i++) scenes[i].classList.remove('on');
+    setAttr('scene', -1);
+    void stage.offsetWidth;
+    render();
+    start();
+  }
+
+  playBtn.addEventListener('click', function () {
+    if (playing) {
+      playing = false; userPaused = true; render();
+    } else {
+      if (time >= END) { jump(0); return; }
+      playing = true; userPaused = false; start();
+    }
+  });
+  restartBtn.addEventListener('click', function () { jump(0); });
+  nav.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (b) jump(S[Number(b.dataset.i)]);
+  });
+  seek.addEventListener('input', function () {
+    time = Number(seek.value);
+    render();
+    if (playing) last = 0;
+  });
+
+  render();
+  start();
+})();
+</script>
+
+</body></html>

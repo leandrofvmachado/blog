@@ -38,6 +38,10 @@ Um agente que compra não cai nessa. Então esses sites têm pouco incentivo par
 no máximo sugerir. Pode haver acordo entre as partes, mas a interface humana não está sendo
 substituída por agentes, ao menos no começo, para esse tipo de navegação de consumo.
 
+## Como manter um agente rodando
+Estado em arquivos e git, execução durável, reinício após queda e como parar de verdade: ver
+`estado-e-durabilidade-de-agentes.md`.
+
 ## Conexões
 - `preco-de-inferencia.md`: tarefas longas só são viáveis se rodar o agente for barato.
 - `funil-de-capacidade.md`: *long running* é o último degrau do funil. Aqui ele aparece como produto
