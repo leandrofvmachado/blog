@@ -1,7 +1,22 @@
+---
+tags: [estudar, sales]
+---
 # AI in sales
+
+Main entry for this part of the knowledge base: how AI works inside sales, with the sales side and the AI side explained together. Start with the map below.
+
+## Map
+- `sales-funnel-steps.md`: the ten steps from picking the customer to renewal, two paths (outbound, inbound) that merge at qualification and the meeting, and the AI tier for each step.
+- `sales-by-company-size.md`: how selling and AI help change as the company grows. Notes: `company-start.md` (founder sells), `first-seller.md` (one seller), `few-sellers.md` (few sellers, one or two products). Complete sales team: to research.
+- `sales-use-cases.md`: ideas to test in Brazil (outbound, inbound, other types of sales).
+- `../references/hormozi-100m-scaling-roadmaps.md`: company stages for every area, used as a reference only.
+- `ai-sales-tools.md`: which AI sales products work on which funnel step. The funding list stays below.
+- Sales metrics have no note yet. The numbers below are the current record.
 
 ## Thesis
 AI changed the cheap, repetitive parts of selling (research, drafting, routing, note-taking, CRM updates, fast replies). It did not replace the parts where a buyer needs judgment, trust, and value framing. Sales teams that win redesign the workflow around that split. They do not bolt a "do everything" agent onto the old one.
+
+Author's reading across company sizes (2026-11): AI helps most before the meeting and around it (prospecting, outreach, inbound handling, notes, CRM) and least in negotiation and closing, where the human stays. In small companies AI mostly writes the data. As the CRM grows it becomes an intelligence layer that reads it (dashboards, quality flags, upsell and demand signals). The story is a small team doing more with less, not a team replaced.
 
 ## Status
 Supported by analyst surveys and operator reports, but most numbers come from vendors or people who sell AI systems. No independent benchmark found for outbound reply rates, forecasting, or proposals. Research date: 2026-11-09. Full report with all links: `content/research/ai-in-sales/report.md` (local only, gitignored).

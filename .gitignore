@@ -22,3 +22,6 @@
 !/content/ideas/.keep
 /content/research/*
 !/content/research/.keep
+
+# Third-party PDFs kept local only (copyrighted downloads, large). The index note stays tracked.
+/knowledge/references/hormozi-100m-scaling-roadmaps/
