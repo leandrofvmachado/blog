@@ -33,7 +33,7 @@ Everything from one product still applies. What changes: **AI becomes an intelli
 
 This depends on clean data from the earlier sizes. If AI did not log everything from the start, the dashboards are wrong. The sales team owns this layer too, as above.
 
-When to move on: not decided. The next step is the complete sales team, which still needs research.
+When to move on: not decided. The next step is the complete sales team: `complete-sales-team.md`.
 
 ## Emotional side
 Nothing new found. The founder's distance and the seller's training are covered in `company-start.md` and `first-seller.md`.

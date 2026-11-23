@@ -7,7 +7,7 @@ Main entry for this part of the knowledge base: how AI works inside sales, with 
 
 ## Map
 - `sales-funnel-steps.md`: the ten steps from picking the customer to renewal, two paths (outbound, inbound) that merge at qualification and the meeting, and the AI tier for each step.
-- `sales-by-company-size.md`: how selling and AI help change as the company grows. Notes: `company-start.md` (founder sells), `first-seller.md` (one seller), `few-sellers.md` (few sellers, one or two products). Complete sales team: to research.
+- `sales-by-company-size.md`: how selling and AI help change as the company grows. Notes: `company-start.md` (founder sells), `first-seller.md` (one seller), `few-sellers.md` (few sellers, one or two products), `complete-sales-team.md` (all roles: head of sales, SDR, AE, manager, RevOps).
 - `sales-use-cases.md`: ideas to test in Brazil (outbound, inbound, other types of sales).
 - `../references/hormozi-100m-scaling-roadmaps.md`: company stages for every area, used as a reference only.
 - `ai-sales-tools.md`: which AI sales products work on which funnel step. The funding list stays below.

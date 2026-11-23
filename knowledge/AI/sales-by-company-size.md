@@ -11,7 +11,7 @@ The sizes follow the sales structure: who sells and how roles split. Headcount a
 1. **Founder sells:** `company-start.md`.
 2. **One seller:** `first-seller.md`.
 3. **Few sellers:** `few-sellers.md`. Split by product count: one product, two products.
-4. **Complete sales team:** to research.
+4. **Complete sales team:** `complete-sales-team.md`. All roles exist: head of sales, SDR, AE, manager, RevOps.
 
 ## Connections
 - `ai-in-sales.md`: the hub.
