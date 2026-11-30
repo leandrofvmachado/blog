@@ -27,6 +27,7 @@ Two paths into the same meeting. Outbound: the seller contacts people first. Inb
 **CRM and admin:** logging calls, notes, stages, and follow-ups. Tier S.
 
 ## Connections
+- `marketing/lead-qualification.md`: how marketing qualifies leads before step 3 (inbound) hands them over.
 - `ai-in-sales.md`: the hub. Holds the thesis, the task map with limits, and true vs hype.
 - `sales-by-company-size.md`: the company sizes and how selling changes at each.
 - `ai-sales-tools.md`: which AI sales products work on which step.
