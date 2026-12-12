@@ -1,0 +1,149 @@
+<!-- Reel layer, injected by reel.py before </body> of a copy of a /video deck. -->
+<style>
+@font-face{font-family:Brico;src:url(../.claude/skills/thumbnail/fonts/BricolageGrotesque.ttf)}
+html,body{width:1080px;height:1920px}
+#reel{position:fixed;inset:0;background:var(--rbg)}
+#bar{position:absolute;left:0;top:0;height:12px;background:var(--blue,#2f5fd0)}
+#tag{position:absolute;left:80px;top:130px;font:700 34px Brico;letter-spacing:2px;text-transform:uppercase;background:var(--rink);color:var(--rbg);padding:8px 18px;border-radius:6px}
+#hook{position:absolute;left:80px;right:80px;top:200px;font:700 80px/1.04 Brico;letter-spacing:-1px;color:var(--rink)}
+#hook b{color:var(--blue,#2f5fd0)}
+/* stage edges fade out, so cropped content never hits a hard edge */
+#stage{position:absolute;left:0;top:470px;width:1080px;height:840px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,#0000,#000 56px,#000 calc(100% - 56px),#0000),linear-gradient(#0000,#000 40px,#000 calc(100% - 40px),#0000);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+#stage .deck{left:0;top:0;transform-origin:0 0}
+#cap{position:absolute;left:80px;right:160px;top:1350px;height:200px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:4px 22px;
+  font:800 82px/1.1 Brico;text-transform:uppercase;color:var(--rink)}
+#cap span{padding:0 10px;border-radius:10px}
+#cap span.now{background:var(--blue,#2f5fd0);color:#fff}
+#sub{position:absolute;left:80px;right:80px;top:410px;font:600 40px Brico;color:var(--mute,#6b6b70);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage .slide>h1:first-child,#stage .slide>h2:first-child,#stage .slide .ttl{visibility:hidden}
+#hl{position:absolute;border:7px solid var(--blue,#2f5fd0);border-radius:16px;pointer-events:none;opacity:0;z-index:50}
+/* spotlight: the whole frame darkens except one hole (captions stay above it) */
+#spot{position:absolute;border-radius:18px;pointer-events:none;opacity:0;box-shadow:0 0 0 4000px rgba(12,12,16,.68)}
+#cta{position:absolute;left:80px;top:395px;display:none;white-space:nowrap;font:700 46px Brico;background:var(--rink);color:var(--rbg);padding:16px 34px;border-radius:999px}
+</style>
+<div id="reel"><div id="bar"></div><div id="tag"></div><div id="hook"></div><div id="sub"></div><div id="stage"></div><div id="spot"></div><div id="cap"></div><div id="cta"></div></div>
+<script>
+// Driven by deck.mjs render: __tick(vt) every frame. Everything is a function of vt, so frames are exact.
+// One effect per event, never stacked:
+//   slide change (state.fx): pull (starts closer, pulls back) | push (enters from the right) | rise (enters from below)
+//   step reveal: the camera glides to what appeared (the element's own fade-in is the only other motion)
+//   beat (beat.fx, fills gaps > 3s): zoomin | zoomout | spot (rest of the slide darkens) | outline (rare, real highlights)
+(() => {
+  const R = REEL, d = document.getElementById('deck');
+  document.getElementById('stage').appendChild(d);
+  const mk = id => { const e = document.createElement('div'); e.id = id; d.appendChild(e); return e; };
+  const hl = mk('hl'), spot = document.getElementById('spot');
+  const bg = getComputedStyle(d).backgroundColor, rgb = bg.match(/\d+/g).map(Number);
+  const dark = rgb[0] * .3 + rgb[1] * .59 + rgb[2] * .11 < 128;
+  document.documentElement.style.setProperty('--rbg', bg);
+  document.documentElement.style.setProperty('--rink', dark ? '#f4f1ea' : '#1d1d1f');
+  tag.textContent = R.tag || ''; tag.style.display = R.tag ? '' : 'none';
+  hook.innerHTML = R.hook.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  cta.textContent = R.cta;
+  const SW = 1080, SH = 840, M = 80, BASE = Math.min(SW / 1920, SH / 1080), MAX = 1.3;
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  function box(els) {  // union bbox in deck px (elements still hidden keep their layout)
+    const dr = d.getBoundingClientRect(), k = dr.width / 1920;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const e of els) { const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue;
+      x0 = Math.min(x0, (r.left - dr.left) / k); y0 = Math.min(y0, (r.top - dr.top) / k);
+      x1 = Math.max(x1, (r.right - dr.left) / k); y1 = Math.max(y1, (r.bottom - dr.top) / k); }
+    return x1 < x0 ? null : { x0, y0, x1, y1 };
+  }
+  // scale that fits box b inside the stage minus margin M on every side
+  const fit = b => Math.min((SW - 2 * M) / (b.x1 - b.x0), (SH - 2 * M) / (b.y1 - b.y0));
+  // camera centered on box b at scale s, never showing past the deck edges
+  function frame(s, b) {
+    const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+    const x = 1920 * s <= SW ? (SW - 1920 * s) / 2 : clamp(SW / 2 - cx * s, SW - 1920 * s, 0);
+    const y = 1080 * s <= SH ? (SH - 1080 * s) / 2 : clamp(SH / 2 - cy * s, SH - 1080 * s, 0);
+    return { s, x, y };
+  }
+  const show = b => frame(clamp(fit(b), BASE, MAX), b);
+  const vis = e => !e.classList.contains('off');
+  // visible top-level revealed elements that carry text (a bare line is not a focus), newest first
+  const shown = sl => [...sl.querySelectorAll('[data-step].on')].filter(e => vis(e) && !e.parentElement.closest('[data-step]') && e.textContent.trim())
+    .sort((a, b) => +b.dataset.step - +a.dataset.step);
+  // what is on screen now (hidden elements don't count, or the frame comes out tiny)
+  const whole = sl => box([...sl.querySelectorAll('h3,.frame,svg.dg > :not([data-step]):not(defs):not(clipPath),[data-step].on')].filter(vis)) || box([...sl.querySelectorAll('h3,[data-step]')]) || { x0: 0, y0: 0, x1: 1920, y1: 1080 };
+
+  let key = '', from = null, to = null, t0 = 0, cur = null, fxBox = null, fx = '', fxT = -9;
+  const ease = u => u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
+  const cam = vt => {
+    if (!to) return { s: BASE, x: 0, y: 0 };
+    const e = ease(Math.min(1, (vt - t0) / .6));
+    return { s: from.s + (to.s - from.s) * e, x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e };
+  };
+  // what one event does: returns the camera target and sets the overlay effect (spot/outline)
+  function event(S, beat, newSlide) {
+    const sl = slides[i], W = whole(sl);
+    fx = ''; fxBox = null;
+    if (beat) {
+      // spot/outline only on something already inside the frame; zoom-in may go anywhere on the slide
+      const inView = e => { const b = box([e]); if (!b || !cur) return false;
+        const cx = (b.x0 + b.x1) / 2 * cur.s + cur.x, cy = (b.y0 + b.y1) / 2 * cur.s + cur.y;
+        return cx > M && cx < SW - M && cy > M / 2 && cy < SH - M / 2; };
+      const all = shown(sl), els = beat.fx === 'zoomin' ? all : all.filter(inView);
+      const b = els.length ? box([els[beat.k % els.length]]) : null;
+      if (beat.fx === 'zoomout' || !b) { const s = clamp(fit(W), BASE, MAX); return frame(beat.fx === 'zoomout' ? s : s * 1.15, W); }
+      if (beat.fx === 'zoomin') return show(b);
+      fx = beat.fx; fxBox = b; return cur;          // spot / outline: the camera holds still
+    }
+    if (st === 0) return show(W);
+    const now = box([...sl.querySelectorAll(`[data-step="${st}"]`)].filter(vis));
+    const pair = box([...sl.querySelectorAll('[data-step]')].filter(e => vis(e) && +e.dataset.step >= st - 1 && +e.dataset.step <= st));
+    return pair && fit(pair) >= BASE * 1.1 ? show(pair) : now ? show(now) : show(W);
+  }
+  // a deck slide may define its own __tick and call it bare from a rAF loop: keep it, and ignore calls without vt
+  const deckTick = window.__tick;
+  window.__tick = vt => {
+    if (deckTick) deckTick();
+    if (typeof vt !== 'number') return;
+    let S = R.states[0];
+    for (const x of R.states) if (x.t <= vt) S = x;
+    let beat = null;
+    for (const b of R.beats) if (b.t <= vt && b.t > S.t) beat = b;
+    const k = S.slide + '-' + S.step + '-' + (beat ? beat.k : '');
+    if (k !== key) {
+      cur = cam(vt);
+      const newSlide = !key || S.slide - 1 !== i;
+      if (S.slide - 1 !== i || S.step !== st) { i = S.slide - 1; st = S.step; render(); }
+      if (newSlide) { const h = slides[i].querySelector(':scope>h1:first-child,:scope>h2:first-child,.ttl');
+        sub.textContent = h ? h.textContent.replace(/\s+/g, ' ').trim() : ''; }
+      to = event(S, beat, newSlide);
+      from = cur;
+      if (newSlide) {
+        const f = key ? S.fx || 'pull' : 'none';
+        from = f === 'push' ? { ...to, x: to.x + SW } : f === 'rise' ? { ...to, y: to.y + SH } :
+               f === 'pull' ? { s: to.s * 1.12, x: SW / 2 - (SW / 2 - to.x) * 1.12, y: SH / 2 - (SH / 2 - to.y) * 1.12 } : to;
+      }
+      key = k; t0 = fxT = vt;
+      if (fxBox && fx === 'outline') Object.assign(hl.style, { left: fxBox.x0 - 22 + 'px', top: fxBox.y0 - 16 + 'px',
+        width: fxBox.x1 - fxBox.x0 + 44 + 'px', height: fxBox.y1 - fxBox.y0 + 32 + 'px' });
+    }
+    const c = cam(vt);
+    d.style.transform = `translate(${c.x}px,${c.y}px) scale(${c.s})`;
+    const a = vt - fxT, fade = clamp(Math.min(a / .3, (2.1 - a) / .35), 0, 1);
+    spot.style.opacity = fx === 'spot' ? fade : 0;
+    cap.style.color = fx === 'spot' && fade > .5 ? '#f4f1ea' : '';  // keep captions readable on the dark layer
+    if (fx === 'spot') {  // hole in screen px: focus box through the camera, offset by the stage top
+      const st0 = document.getElementById('stage').offsetTop;
+      Object.assign(spot.style, { left: (fxBox.x0 - 22) * c.s + c.x + 'px', top: (fxBox.y0 - 16) * c.s + c.y + st0 + 'px',
+        width: (fxBox.x1 - fxBox.x0 + 44) * c.s + 'px', height: (fxBox.y1 - fxBox.y0 + 32) * c.s + 'px' }); }
+    hl.style.opacity = fx === 'outline' ? fade : 0;
+    bar.style.width = (100 * Math.min(1, vt / R.dur)) + '%';
+    const end = vt > R.dur - R.ctaSec;
+    cta.style.display = end ? 'block' : 'none'; sub.style.visibility = end ? 'hidden' : '';
+    // captions: chunk on screen until the next one starts; current word highlighted
+    let ci = -1;
+    R.chunks.forEach((ch, n) => { if (ch[0].t <= vt) ci = n; });
+    const ch = R.chunks[ci];
+    if (!ch || (!R.chunks[ci + 1] && vt > ch.at(-1).t + 1.2)) { cap.innerHTML = ''; return; }
+    let wi = 0; ch.forEach((w, n) => { if (w.t <= vt) wi = n; });
+    cap.innerHTML = ch.map((w, n) => `<span class="${n === wi ? 'now' : ''}">${w.w}</span>`).join('');
+  };
+  __tick(0);
+})();
+</script>

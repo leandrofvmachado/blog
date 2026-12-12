@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>{{TITLE}}</title>
+<style>
+/* Base dos vídeos: palco 1920x1080 escalado para a janela, slides com passos (data-step). */
+:root{
+  --bg:#fafaf7; --ink:#1d1d1f; --mute:#6b6b70; --line:#d9d9d4; --soft:#efefea;
+  --blue:#2f5fd0; --blue-soft:#dfe7fa; --red:#c8432b; --red-soft:#f8e0da;
+  --green:#2e8456; --green-soft:#dcefe3; --yellow:#e0a100;
+  --font:"Helvetica Neue",Helvetica,Arial,sans-serif; --mono:"DejaVu Sans Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:var(--font);color:var(--ink)}
+.deck{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--k,1));background:var(--bg)}
+.slide{position:absolute;inset:0;padding:90px 120px;display:none;flex-direction:column;gap:40px}
+.slide.cur{display:flex}
+.slide.center{justify-content:center;align-items:center;text-align:center}
+
+h1{font-size:120px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-2px}
+h2{font-size:64px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-1px}
+h3{font-size:38px;margin:0;font-weight:600}
+p,.t{font-size:34px;line-height:1.35;margin:0}
+.mute{color:var(--mute)} .blue{color:var(--blue)} .red{color:var(--red)} .green{color:var(--green)}
+.mono{font-family:var(--mono)}
+.small{font-size:26px}
+.big{font-size:150px;font-weight:700;letter-spacing:-3px;line-height:1}
+.row{display:flex;gap:28px;align-items:center}
+.col{display:flex;flex-direction:column;gap:20px}
+.grow1{flex:1}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:32px 36px}
+.box{display:inline-flex;align-items:center;justify-content:center;height:78px;border-radius:8px;font-size:26px;font-weight:600;color:#fff;padding:0 18px;white-space:nowrap}
+.b-blue{background:var(--blue)} .b-red{background:var(--red)} .b-green{background:var(--green)}
+.b-gray{background:var(--soft);color:var(--mute);border:2px dashed var(--line)}
+.b-ink{background:var(--ink)}
+svg text{font-family:var(--font)}
+
+/* Passos: elemento com data-step="n" aparece no passo n; data-out="n" some no passo n. */
+[data-step],[data-out]{transition:opacity .45s ease,transform .45s ease}
+[data-step]:not(.on){opacity:0;transform:translateY(14px)}
+[data-out].off{opacity:0 !important}
+.grow{transform-origin:left center}
+.grow[data-step]:not(.on){transform:scaleX(0);opacity:1}
+.growup{transform-origin:center bottom;transform-box:fill-box}
+.growup[data-step]:not(.on){transform:scaleY(0);opacity:1}
+.draw{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.6s ease}
+.draw[data-step]:not(.on){stroke-dashoffset:1;opacity:1;transform:none}
+
+.hud{position:fixed;right:16px;bottom:12px;font:13px var(--mono);color:var(--mute);opacity:.6}
+.hud.hide{display:none}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+{{SLIDES}}
+</div>
+<div class="hud" id="hud"></div>
+<script>
+// → / espaço: próximo passo · ←: volta · H: esconde contador · F: tela cheia
+const slides=[...document.querySelectorAll('.slide')];
+const maxStep=s=>Math.max(0,...[...s.querySelectorAll('[data-step],[data-out]')].map(e=>Math.max(+e.dataset.step||0,+e.dataset.out||0)));
+let i=Math.min(slides.length-1,Math.max(0,(+location.hash.slice(1)||1)-1)), st=0;
+function render(){
+  slides.forEach((s,k)=>s.classList.toggle('cur',k===i));
+  const s=slides[i];
+  s.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('on',st>=+e.dataset.step));
+  s.querySelectorAll('[data-out]').forEach(e=>e.classList.toggle('off',st>=+e.dataset.out));
+  dispatchEvent(new CustomEvent('step',{detail:{s,st}}));  // lets a slide's own script react (e.g. drive an iframe)
+  hud.textContent=`${i+1}/${slides.length} · passo ${st}/${maxStep(s)}`;
+  history.replaceState(null,'','#'+(i+1));
+}
+function go(d){
+  if(d>0){ if(st<maxStep(slides[i])) st++; else if(i<slides.length-1){i++;st=0} }
+  else { if(st>0) st--; else if(i>0){i--;st=maxStep(slides[i])} }
+  render();
+}
+addEventListener('keydown',e=>{
+  if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();go(1)}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(-1)}
+  else if(e.key==='h'||e.key==='H') hud.classList.toggle('hide');
+  else if(e.key==='f'||e.key==='F') document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+});
+addEventListener('click',e=>go(e.clientX<innerWidth/4?-1:1));
+const fit=()=>deck.style.setProperty('--k',Math.min(innerWidth/1920,innerHeight/1080));
+addEventListener('resize',fit); fit(); render();
+</script>
+</body>
+</html>
