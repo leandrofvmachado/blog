@@ -1,0 +1,123 @@
+/* Estilo "foto": vídeo de conversa. Foto em tela cheia, frases curtas, carimbo de veredito.
+   Vai depois do CSS do template.html e sobrescreve o visual claro. As fontes entram como
+   @font-face em base64, geradas pelo script (ver build_example.py). */
+:root{--bg:#0c0c0e;--ink:#f4f1ea;--no:#ff4b36;--mid:#ffb21e;--yes:#3fdc8a}
+html,body,.deck{background:#000}
+.slide{padding:0;background:var(--bg);color:var(--ink);font-family:Brico,sans-serif;overflow:hidden}
+.slide.cur{animation:fadein 1.2s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+/* Fotos em tela cheia com Ken Burns (kb1 aproxima, kb2 afasta). Troca por passo = crossfade lento. */
+.ph{position:absolute;inset:-4%;background-size:cover;background-position:center}
+.cur .ph.kb1{animation:kb1 22s ease-out forwards}
+.cur .ph.kb2{animation:kb2 22s ease-out forwards}
+@keyframes kb1{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.16) translate(-2.5%,-1.5%)}}
+@keyframes kb2{from{transform:scale(1.18) translate(2%,1%)}to{transform:scale(1.04) translate(0,0)}}
+.ph[data-step]{transition:opacity 1.6s ease!important;transform:none}
+.ph[data-step]:not(.on){opacity:0!important}
+.ph[data-out].off{opacity:0!important}
+.shade{position:absolute;inset:0;background:radial-gradient(120% 90% at 0% 100%,rgba(0,0,0,.85),rgba(0,0,0,.35) 55%,rgba(0,0,0,.1))}
+.grain{position:absolute;inset:0;opacity:.07;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence baseFrequency='.9'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>")}
+
+/* Título: letras sobem de uma máscara quando o slide entra. */
+.ttl{position:absolute;left:120px;bottom:330px;font-weight:800;font-stretch:75%;font-size:190px;line-height:.9;letter-spacing:-4px;text-transform:uppercase}
+.ttl .l{display:inline-block;overflow:hidden;vertical-align:bottom}
+.ttl .l>span{display:inline-block;transform:translateY(105%)}
+.cur .ttl .l>span{animation:up .9s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(var(--i)*45ms + .3s)}
+@keyframes up{to{transform:none}}
+.kick{position:absolute;left:124px;bottom:510px;font:italic 54px ISerif,serif;opacity:.85}
+
+/* Frases da narração: uma por passo, sobem de uma máscara. Em .stack ocupam o mesmo lugar
+   (cada uma com data-out no passo da próxima); em .lines empilham. */
+.lines{position:absolute;left:124px;bottom:120px;display:flex;flex-direction:column;gap:6px}
+.ln{font:italic 70px/1.05 ISerif,serif;overflow:hidden;padding-bottom:6px}
+.ln>span{display:inline-block;transition:transform 1s cubic-bezier(.2,.9,.2,1)}
+.ln[data-step]{opacity:1!important;transform:none!important;transition:none}
+.ln[data-step]:not(.on)>span{transform:translateY(110%)}
+.ln.off{opacity:0!important}
+.stack{position:absolute;left:124px;bottom:120px}
+.stack .ln{position:absolute;left:0;bottom:0;white-space:nowrap}
+
+/* Carimbo do veredito: bate na tela. Cores: .no .mid .yes */
+.stamp{position:absolute;right:120px;top:120px;font-weight:800;font-stretch:80%;font-size:150px;text-transform:uppercase;letter-spacing:-2px;border:12px solid;border-radius:24px;padding:0 44px 14px;rotate:-6deg;background:rgba(0,0,0,.35);white-space:nowrap}
+.stamp[data-step]{transition:none}
+.stamp[data-step]:not(.on){opacity:0;transform:scale(2.6)}
+.stamp.on{animation:slam .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes slam{from{opacity:0;transform:scale(2.6)}to{opacity:1;transform:scale(1)}}
+.no{color:var(--no)}.mid{color:var(--mid)}.yes{color:var(--yes)}
+
+/* Notificações estilo celular: caem do topo com mola. */
+.notifs{position:absolute;right:110px;top:90px;width:700px;display:flex;flex-direction:column;gap:18px}
+.nt{display:flex;gap:22px;align-items:center;padding:22px 26px;border-radius:30px;background:rgba(40,40,44,.62);backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 20px 50px rgba(0,0,0,.45);font-size:28px;line-height:1.25}
+.nt b{display:block;font-size:30px}
+.nt i{flex:none;width:70px;height:70px;border-radius:17px;display:flex;align-items:center;justify-content:center;font:800 34px Brico;font-style:normal;color:#fff}
+.nt small{margin-left:auto;align-self:flex-start;opacity:.6;font-size:22px}
+.nt[data-step]{transition:transform .7s cubic-bezier(.25,1.5,.5,1),opacity .4s!important}
+.nt[data-step]:not(.on){opacity:0;transform:translateY(-140px) scale(.9)}
+
+/* Bateria que esvazia e fica vermelha. */
+.bat{position:absolute;right:220px;top:200px;width:420px}
+.bat .fill{transform-box:fill-box;transform-origin:left;transition:none}
+.bat.on .fill{animation:drain 4s ease-in forwards}
+@keyframes drain{0%{transform:scaleX(1);fill:#3fdc8a}60%{fill:#ffb21e}100%{transform:scaleX(.08);fill:#ff4b36}}
+
+/* Manchete real (print da página) que entra girando. --r = rotação de saída. */
+.card{position:absolute;padding:0;border:0;border-radius:10px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.6);background:#fff}
+.card img{display:block;width:100%}
+.card[data-step]{transition:transform 1s cubic-bezier(.2,1.2,.4,1),opacity .6s!important}
+.card[data-step]:not(.on){opacity:0;transform:translateY(500px) rotate(0deg)}
+.card[data-out].off{opacity:0!important;transform:translateY(-80px) rotate(var(--r))!important}
+
+/* Selo curto (fato ou rótulo) que estala. */
+.chip{position:absolute;background:var(--ink);color:#111;font:700 40px Brico;padding:16px 30px;border-radius:999px;box-shadow:0 20px 40px rgba(0,0,0,.5);white-space:nowrap}
+.chip[data-step]{transition:transform .6s cubic-bezier(.3,1.6,.5,1),opacity .3s!important}
+.chip[data-step]:not(.on){opacity:0;transform:scale(.4)}
+.chips{position:absolute;right:120px;top:120px;display:flex;flex-direction:column;align-items:flex-end;gap:18px}
+.chips .chip{position:static}
+.chips.on .chip{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i)*.45s)}
+.chips[data-step]:not(.on) .chip{opacity:0}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+
+/* Equalizador (som) que pulsa. */
+.eq{position:absolute;right:160px;top:180px;display:flex;gap:16px;align-items:center;height:300px}
+.eq span{width:26px;border-radius:13px;background:var(--ink);height:40px}
+.eq.on span{animation:eq .9s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-130ms)}
+@keyframes eq{from{height:30px}to{height:280px}}
+
+/* Falha digital na foto (hackers). Vai num .ph com data-step: liga no passo. */
+.glitch.on{animation:glitch 2.2s steps(1) infinite}
+@keyframes glitch{0%,100%{filter:none;transform:none}8%{filter:hue-rotate(90deg) saturate(3);transform:translate(-14px,4px)}10%{filter:none;transform:none}46%{filter:contrast(2) hue-rotate(-60deg);transform:translate(18px,-6px) skewX(4deg)}48%{filter:none;transform:none}71%{filter:invert(.85);transform:translate(-6px,0)}72%{filter:none;transform:none}}
+
+/* Radar: ondas que se espalham (rastreio). */
+.radar{position:absolute;right:420px;top:330px;width:10px;height:10px}
+.radar span{position:absolute;left:50%;top:50%;width:700px;height:700px;margin:-350px;border:5px solid var(--ink);border-radius:50%;opacity:0}
+.radar.on span{animation:ring 3s ease-out infinite;animation-delay:calc(var(--i)*1s)}
+.radar::after{content:'';position:absolute;left:-14px;top:-14px;width:38px;height:38px;border-radius:50%;background:var(--no);box-shadow:0 0 0 10px rgba(255,75,54,.3)}
+.radar:not(.on)::after{opacity:0}
+@keyframes ring{from{transform:scale(.05);opacity:.9}to{transform:scale(1);opacity:0}}
+
+/* Cartões de comparação (preço, antes/depois). */
+.vs{position:absolute;right:120px;top:140px;display:flex;gap:30px}
+.vs .card{position:relative;background:rgba(20,20,22,.7);backdrop-filter:blur(14px);color:var(--ink);padding:36px 46px;text-align:center;min-width:420px}
+.vs .card b{display:block;font:800 150px/1 Brico;font-stretch:80%;letter-spacing:-3px}
+.vs .card span{font:italic 50px ISerif}
+
+/* Placar final: miniaturas por linha de veredito. */
+.board{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:34px;padding:0 120px}
+.board .row{gap:22px}
+.board .lab{width:330px;font-weight:800;font-stretch:75%;font-size:80px;text-transform:uppercase;text-align:right;padding-right:16px}
+.thumb{position:relative;width:250px;height:250px;border-radius:14px;overflow:hidden;background-size:cover;background-position:center}
+.thumb em{position:absolute;left:0;right:0;bottom:0;padding:6px;font:italic 34px ISerif;text-align:center;background:rgba(0,0,0,.65)}
+.credit{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 160px;font:24px/1.6 Brico;opacity:.8}
+
+/* Variante "split" (padrão desde 2026-11-28): texto numa coluna à esquerda,
+   foto num quadro à direita que desliza para dentro quando o slide entra. */
+.ttl .wd{display:inline-block;white-space:nowrap}
+.split .frame{position:absolute;right:90px;top:90px;bottom:90px;width:1000px;border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.split.cur .frame{animation:frame-in 1.3s cubic-bezier(.2,.9,.2,1)}
+@keyframes frame-in{from{transform:translateX(160px);opacity:0}to{transform:none;opacity:1}}
+.split .ttl{width:680px;font-size:128px;bottom:340px;letter-spacing:-3px}
+.split .kick{bottom:auto;top:300px}
+.split .stack .ln{white-space:normal;width:680px;font-size:60px}
+.split .lines .ln{font-size:60px;width:680px}
+.split .radar{right:590px;top:540px}

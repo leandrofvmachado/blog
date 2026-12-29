@@ -2,8 +2,8 @@
 """Channel experiments DB: which weekly plan is live, what each skill must do, how it is going.
 
 The DB is data/experiments.json (gitignored: the repo is public, channel numbers stay local).
-/channel-improve writes a plan into it; /video, /thumbnail and /video-assemble read the rules
-for their skill before working and log a self-check after; status joins all of that with
+/channel-improve writes a plan into it; /roteiro, /hook, /video, /thumbnail and /video-assemble read
+the rules for their skill before working, and the last three log a self-check after; status joins all of that with
 data/state.json (written by review.py) to say what point of the week we are at.
 
   experiments.py status [--skill S] [--date YYYY-MM-DD]
@@ -17,11 +17,13 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
+import retention
+
 HERE = Path(__file__).resolve().parent
 DB = HERE / "data" / "experiments.json"
 STATE = HERE / "data" / "state.json"
 PLAN_DAYS = 7
-SKILLS = ("video", "thumbnail", "video-assemble")
+SKILLS = ("roteiro", "hook", "video", "thumbnail", "video-assemble")
 OPS = {">=": lambda a, b: a >= b, "<=": lambda a, b: a <= b, ">": lambda a, b: a > b, "<": lambda a, b: a < b}
 
 
@@ -61,7 +63,11 @@ def active_plan(db, today):
 
 def video_metrics(s):
     """Final day-7 score when it exists, else the provisional live numbers."""
-    return (s["d7"], "d7") if "d7" in s else (s.get("live", {}), "live")
+    met, src = (s["d7"], "d7") if "d7" in s else (s.get("live", {}), "live")
+    curve = retention.api_points(s)
+    if curve and s["duration"] > 120:
+        met = {**met, "ret120": round(retention.at(curve[0], 120) * 100, 1)}
+    return met, src
 
 
 def status(db, state, today, skill=None):
@@ -153,6 +159,8 @@ def selftest():
     assert "day 3 of 7" in s and "ret30=62 OK" in s and "[video] promise first" in s and " b " not in s, s
     assert "EXPIRED" in status(db, state, date(2026, 1, 13))
     assert active_plan(db, date(2026, 1, 4)) is None
+    flat = {"duration": 600, "live": {"engaged": 50, "curve": [1.0] + [0.4] * 99}}
+    assert video_metrics(flat)[0]["ret120"] == 40 and "ret120" not in video_metrics({**flat, "duration": 90})[0]
     assert parse_check("2:fail:9 words") == {"change": 2, "ok": False, "note": "9 words"}
     add_plan(db, {"plan": {**plan, "id": "t2", "start": "2026-01-12"}, "verdicts": {"1": "kept"}})
     assert db["plans"][0]["changes"][0]["verdict"] == "kept" and active_plan(db, date(2026, 1, 13))["id"] == "t2"

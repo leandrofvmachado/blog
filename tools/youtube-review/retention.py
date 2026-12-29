@@ -13,6 +13,7 @@ STATE = DIR / "data/state.json"
 CAPTIONS = DIR / "data/captions"
 TRANSCRIPTS = DIR.parents[1] / ".claude/skills/channel-improve/scripts/transcripts.sh"
 MIN_VIEWERS = 30  # below this one drop is 1-3 people: no verdict in the daily summary
+SHORT_MARKS = (3, 5, 7, 10, 15, 20, 30, 45, 60)
 MARKS = (10, 20, 30, 45, 60, 90, 120, 180, 300)
 
 
@@ -101,6 +102,10 @@ def baseline(vid, videos):
     return [(n, pts) for pts, n in filter(None, found)]
 
 
+def is_short(v):
+    return (v.get("format") or ("short" if v.get("duration", 999) <= 180 else "long")) == "short"
+
+
 def channel_at(base, t):
     return sum(n * at(p, t) for n, p in base) / sum(n for n, _ in base)
 
@@ -158,11 +163,14 @@ def main():
     if not n:
         sys.exit("flat curve: cannot tell how many viewers it has")
 
-    base = baseline(vid, videos)
+    short = is_short(videos.get(vid, {}))
+    base = [] if short else baseline(vid, videos)  # the baseline is long videos only
     total = sum(w for w, _ in base)
-    print(f"{vid}: n={n} viewers in the curve | channel baseline: {len(base)} long videos, n={total}\n")
+    print(f"{vid}: n={n} viewers in the curve | " + (
+        "Short: people who swiped away are not in this curve\n" if short else
+        f"channel baseline: {len(base)} long videos, n={total}\n"))
     print("second | this video | channel (weighted) | channel min-max")
-    for t in MARKS:
+    for t in SHORT_MARKS if short else MARKS:
         if t > pts[-1][0]:
             break
         line = f"{mmss(t):>6} | {at(pts, t):6.0%}"
@@ -181,14 +189,18 @@ def main():
         print(f"\nkept at 0:30: {k} of {n}; an average video keeps {p30 * n:.1f}. p={p:.2f} -> {verdict}")
 
     lost = min(pts[0][1], 1) - pts[-1][1]
-    if lost > 0:
+    if lost > 0 and not short:
         print(f"share of the whole loss that happens before 0:45: {(min(pts[0][1], 1) - at(pts, 45)) / lost:.0%}")
     vtt = sorted(folder.glob(f"{vid}*.vtt"))
     cues = captions(vtt[0]) if vtt else []
-    print("\nbiggest drops (people react to what came 0-5 s before):")
-    for t0, t1, d in drops(pts):
-        said = " ".join(s for t, s in cues if t0 - 5 <= t <= t1)
-        print(f"  {mmss(t0)}-{mmss(t1)}  -{d:.0%} (~{d * n:.0f} people)  {said if len(said) < 420 else said[:200] + ' [...] ' + said[-200:]}")
+    groups = [("biggest drops", drops(pts))]
+    if not short:  # the opening fills the list above and hides the drops of the middle
+        groups.append(("biggest drops after the opening", drops([p for p in pts if p[0] >= 45], 3)))
+    for title, found in groups:
+        print(f"\n{title} (people react to what came 0-5 s before):")
+        for t0, t1, d in found:
+            said = " ".join(s for t, s in cues if t0 - 5 <= t <= t1)
+            print(f"  {mmss(t0)}-{mmss(t1)}  -{d:.0%} (~{d * n:.0f} people)  {said if len(said) < 420 else said[:200] + ' [...] ' + said[-200:]}")
 
 
 def test():
@@ -210,6 +222,8 @@ def test():
     assert "pior que o canal" in only("bad") and '"fala' in only("bad") and "~5 pessoas" in only("bad")
     assert "na média ou acima" in only("good")
     assert "cedo" in only("few") and only("new") is None
+    assert is_short({"format": "short"}) and is_short({"duration": 40})
+    assert not is_short({"format": "long", "duration": 100}) and not is_short({})
     print("ok")
 
 

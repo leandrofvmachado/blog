@@ -1,6 +1,6 @@
 ---
 name: retencao
-description: Diagnose why one YouTube video loses viewers. Reads its retention curve (API or YouTube Studio through Chrome), tests whether the drop is real or just few views, matches each drop to the words and the image on screen at that second, checks title + thumbnail against the opening, and proposes one fix for this video and one test for the next. Use when the user says "/retencao", "problema de retenção", "por que o pessoal está saindo do vídeo", "analisa a retenção", "a galera sai no começo", or shares a retention graph. One video at a time; the weekly plan for the whole channel is /channel-improve and the numbers routine is /youtube-review. It diagnoses; it never edits the video, title or thumbnail.
+description: Diagnose why one YouTube video or Short loses viewers. Reads its retention curve (API or YouTube Studio through Chrome), tests whether the drop is real or just few views, matches each drop to the words and the image on screen at that second, checks title + thumbnail against the opening, and proposes one fix for this video and one test for the next. Use when the user says "/retencao", "problema de retenção", "por que o pessoal está saindo do vídeo", "analisa a retenção", "a galera sai no começo", "o short não segura", or shares a retention graph. One video at a time; the weekly plan for the whole channel is /channel-improve and the numbers routine is /youtube-review. It diagnoses; it never edits the video, title or thumbnail.
 ---
 
 # Retenção
@@ -10,6 +10,8 @@ Answer three things, in this order: **is there a problem, where is it, why there
 
 The repo is public: channel numbers go only in chat and in `tools/youtube-review/reports/`
 (gitignored). Never put them in this file.
+
+**A Short (or Reel)?** Read "Shorts: two gates" below first. It replaces steps 2-3 and the 0:30 target.
 
 ## 1. Get the curve
 
@@ -53,10 +55,58 @@ No Chrome: ask for a screenshot of "Momentos importantes da retenção".
 |---|---|
 | Steep fall in 0:00-0:15 | Click not confirmed: title/thumbnail against the first sentence and first frame |
 | Fall in 0:15-0:45, then flat | The rest of the hook: who it excludes, agenda, methodology before any payoff |
-| Cliff at one second | That sentence or cut: a bio, a disclaimer, a subscribe ask, end of a clip |
+| Cliff at one second | That sentence or cut: a bio, a disclaimer, a subscribe ask, end of a clip, or a question answered with no new one open |
 | Slow slope all the way | Pace and structure: use the /roteiro principles |
 | Flat after the fall | The content works for who stays. Do not touch the middle |
 | Bump | Rewatched or skipped to: what people came for. Could it come earlier? |
+
+## Shorts: two gates, in order
+
+Fix the first gate that fails and stop there. The order comes from Oren (Cut30).
+
+1. **Hook: do they stop scrolling?** Read `stayed` / `swiped` in the daily report, or "Continuaram
+   assistindo" x "Deslizaram" in Studio. On Instagram it is the skip rate (first 3 s). Lower swiped or
+   skipped is better. Oren's bar is 30-40%, at most 50%. It is his rule for Reels, not an official
+   number, so also compare with the channel's other Shorts. Use the count of views, not only the
+   percentage: under ~30 views it proves nothing.
+   Fails: the fix is the first frame, the headline and the first sentence. Do not analyse the middle:
+   the curve only has the few who stayed.
+2. **Hold: at which second do they leave?** Only when gate 1 passes. `retention.py` prints the curve
+   from 0:03, without a channel verdict. People who swiped away are not in it, and replays can
+   push it above 100%. Take the biggest drop and ask what was said and shown there, and which question
+   the viewer still had open. Usually the first question was just answered and no new one was raised.
+   The fix is to open the next question **before** that second. It must be a real question that the
+   Short answers, never "fica até o final".
+
+Work on one drop. Take a second one only if the first is already fixed. More than two is too much.
+
+For step 4, read 0:00-0:05 for gate 1, or the 5 s before the drop for gate 2. Sample 2 frames per second
+(`fps=2`). A Short in the feed has no thumbnail: the promise is the first frame and headline. The target
+for the next Short is the swiped rate (gate 1) or the share kept at the drop second (gate 2).
+
+## Long videos: two gates, in order
+
+The same method as for Shorts (adapted from Oren, Cut30). The click already happened, so the scroll
+gate becomes the opening. Fix the first gate that fails and stop there.
+
+1. **Hook: do they stay past the opening?** Kept at 0:30 against the channel (step 2).
+   - "Real: worse than the channel": it fails. Fix the opening and leave the middle alone.
+   - "Not proven": say so, and call the gate undecided.
+   - "Not worse than the channel" only means it is normal here. If most of the whole loss still comes
+     before 0:45, the opening is a problem of the channel: say it, and prefer it for the next test.
+   The 30-50% bar of Reels does not apply: it measures the scroll, not people who clicked.
+2. **Hold: at which second do they leave next?** Only when gate 1 is not the problem. Take the
+   biggest fall in "biggest drops after the opening" (3 people or more; on a tie, the earlier one). Ask which question was
+   just answered there, and which one was open for the next part. A part that closes with nothing open
+   is a natural exit. The fix is to raise the next question **before** the part closes: one real
+   question, in the author's material, that the next part answers. Never "fica até o final".
+   No drop stands out, only a slope: it is pace and structure, use /roteiro.
+
+Work on one drop. Take a second one only if the first is already fixed. More than two is too much.
+
+For gate 2, do step 4 around the drop instead of 0:00-0:45: the words from 30 s before it to 15 s
+after, and frames of the same stretch (`--download-sections '*<start>-<end>'`). The target for the next
+video is the share of people kept across the end of its first part, or the same kind of moment.
 
 ## 4. Why there: read three things together, for 0:00-0:45
 

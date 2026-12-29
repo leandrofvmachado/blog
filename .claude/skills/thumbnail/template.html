@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Thumb · Prompt Caching</title>
+<style>
+@font-face{font-family:Brico;src:url(../.claude/skills/thumbnail/fonts/BricolageGrotesque.ttf)}
+@font-face{font-family:ISerif;font-style:italic;src:url(../.claude/skills/thumbnail/fonts/InstrumentSerif-Italic.ttf)}
+:root{--bg:#ece5d6;--ink:#1d1d1f;--mute:#77736a;--line:#cfc6b4;--red:#c8432b;--blue:#2f5fd0}
+*{box-sizing:border-box}
+body{margin:0;width:1280px;height:720px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Brico}
+.v{position:absolute;inset:0;display:none}
+.v.cur{display:block}
+.k{font-weight:800;font-stretch:80%;text-transform:uppercase;letter-spacing:-2px;line-height:.92}
+.serif{font-family:ISerif;font-style:italic;font-weight:400;text-transform:none;letter-spacing:0}
+.tag{position:absolute;left:72px;top:60px;background:var(--ink);color:var(--bg);font-weight:800;font-stretch:80%;font-size:40px;letter-spacing:1px;padding:8px 22px 12px;border-radius:10px}
+.h{position:absolute;left:72px;top:140px;font-size:112px}
+.h .serif{color:var(--red);font-size:132px}
+svg{position:absolute;left:90px;top:385px;overflow:visible}
+svg text{font-family:Brico;font-weight:700}
+.note{position:absolute;left:72px;top:150px;width:820px;font-size:68px;font-weight:800;font-stretch:85%;line-height:1.05;letter-spacing:-1px;color:var(--ink)}
+.note b{color:var(--blue);white-space:nowrap}
+svg.arrow{left:0;top:0}
+</style></head><body>
+
+<section class="v" id="v1">
+  <div class="tag">PROMPT CACHING</div>
+  <div class="note">experimento para descobrir <b>a melhor janela</b> para economizar tokens</div>
+  <svg class="arrow" width="1280" height="720" viewBox="0 0 1280 720">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+    <path d="M618,262 Q810,290 772,582" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" marker-end="url(#ah)"/>
+  </svg>
+  <svg width="1100" height="250" viewBox="0 0 1100 250">
+    <line x1="0" y1="250" x2="1100" y2="250" stroke="var(--line)" stroke-width="4"/>
+    <line x1="662" y1="0" x2="662" y2="250" stroke="var(--ink)" stroke-width="4" stroke-dasharray="14 12" opacity=".5"/>
+    <path d="M0,10 C65,80 129,175 194,220 C240,252 285,238 331,241 C396,244 460,243 525,239 C571,237 616,228 662,223 C698,219 733,221 769,212 C879,182 990,140 1100,105"
+      fill="none" stroke="var(--blue)" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="662" cy="223" r="20" fill="var(--red)" stroke="var(--bg)" stroke-width="6"/>
+    <text x="0" y="300" font-size="40" fill="var(--mute)">100k</text>
+    <text x="662" y="300" font-size="52" fill="var(--ink)" text-anchor="middle">400k</text>
+    <text x="1100" y="300" font-size="40" fill="var(--mute)" text-anchor="end">1M</text>
+  </svg>
+</section>
+
+<script>
+const n=location.hash.slice(1)||'1';
+(document.getElementById('v'+n)||document.getElementById('v1')).classList.add('cur');
+</script>
+</body></html>
