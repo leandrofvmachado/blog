@@ -1,0 +1,2 @@
+faster-whisper==1.2.1
+av<16  # faster-whisper 1.2.1 breaks on av 16+ (metadata_errors)

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Radar</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f9f9f9,#0b0b0b);--card:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--soft:light-dark(#666,#9c9c9c);--grid:light-dark(#e7e7e7,#303030);--line:light-dark(#257de0,#338ced);--up:light-dark(#006c10,#53c556);--down:light-dark(#b52a2b,#eb6263)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+header,main{max-width:1320px;margin:auto;padding:24px 20px 8px}
+h1{margin:0;font-size:34px;line-height:1.1}h2{margin:0;font-size:22px}h3{margin:18px 0 4px;font-size:15px}
+p{margin:4px 0 0;color:var(--soft)}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;padding-bottom:48px}
+section{background:var(--card);border-radius:14px;padding:20px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:start}
+:focus-visible{outline:3px solid var(--line);outline-offset:2px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) 96px 124px;gap:14px;align-items:center;width:100%;padding:10px 8px;border-top:1px solid var(--grid)}
+.r:hover{background:light-dark(#f2f6fc,#222a33)}
+.r b{display:block;font-weight:600}.r small,.k small{color:var(--soft);font-size:13px;display:block}
+.up{color:var(--up)}.down{color:var(--down)}
+.new{font-size:12px;border:1px solid var(--soft);border-radius:5px;padding:0 5px;color:var(--soft);font-weight:400;white-space:nowrap}
+svg{display:block;width:100%;overflow:visible}path{fill:none;stroke:var(--line);stroke-width:2;stroke-linejoin:round}
+:root{--good:light-dark(#84b9f3,#1b64be);--track:light-dark(#e7e7e7,#303030)}
+.m{position:relative;display:flex;gap:2px;height:8px;border-radius:4px;background:var(--track);margin-bottom:4px}
+.m i{height:100%;border-radius:4px}.m u{position:absolute;left:50%;top:-3px;height:14px;width:2px;background:var(--ink)}
+.s{grid-template-columns:minmax(0,1fr) 84px 78px 124px}.s small.up{color:var(--up);font-weight:700}.s small.down{color:var(--down);font-weight:700}.s strong{font-size:18px;line-height:1.2;display:block;font-variant-numeric:tabular-nums}
+.h{border:0;margin-top:18px;padding-block:0}.h:hover{background:none}.h button{padding:10px 0;min-height:44px;font-size:14px;font-weight:600;color:var(--soft);white-space:nowrap}.h button:hover{text-decoration:underline;text-underline-offset:3px}.h [aria-pressed=true]{color:var(--ink)}
+.more{color:var(--soft);padding:12px 8px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+dialog:focus-visible{outline:0}dialog{border:0;border-radius:16px;padding:24px;width:min(1080px,calc(100vw - 24px));max-height:92vh;overflow:auto;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0009}
+#x{float:right;padding:8px 14px;min-height:44px;border-radius:8px;background:var(--grid)}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:18px 0}.k b{font-size:28px;line-height:1.1;display:block}
+#c{position:relative;margin:28px 0 26px}#tip{position:absolute;top:-6px;background:var(--ink);color:var(--card);font-size:13px;padding:4px 8px;border-radius:6px;pointer-events:none;white-space:nowrap;transform:translateX(-50%)}
+#c text{fill:var(--soft);font-size:13px}#c line{stroke:var(--grid)}
+:root{--p0:light-dark(#257de0,#338ced);--p1:light-dark(#f47230,#e76624);--p2:light-dark(#00b894,#00a888);--p3:light-dark(#f2a600,#d28e05);--p4:light-dark(#ee7fac,#e24d8b);--p5:light-dark(#008a17,#0aac23);--p6:light-dark(#a8a8a8,#6b6b6b)}
+.pie{display:grid;grid-template-columns:190px minmax(0,1fr);gap:22px;align-items:center;margin-top:18px}.pie path{stroke:var(--card);stroke-width:2}
+.pie button,.pie div div{display:grid;grid-template-columns:12px 44px minmax(0,1fr);gap:8px;align-items:baseline;width:100%;padding:5px 4px;font-size:15px}.pie button:hover{text-decoration:underline}
+.pie i{width:12px;height:12px;border-radius:3px}.pie b{font-variant-numeric:tabular-nums}
+@media(max-width:480px){.pie{grid-template-columns:minmax(0,1fr)}.pie svg{max-width:190px;margin:auto}}
+summary{cursor:pointer;font-weight:700;font-size:15px;padding:12px 0;min-height:44px}summary:hover{text-decoration:underline;text-underline-offset:3px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:18px 14px}
+.g a{color:inherit;text-decoration:none;font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.g a:hover{text-decoration:underline}
+.g img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;margin-bottom:6px;background:var(--grid)}.g small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.r{grid-template-columns:minmax(0,1fr) 110px}.r svg{display:none}.s{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.s>:first-child:not(button){grid-column:1/-1}.s svg{display:block}.h span{display:none}}
+.rk{list-style:none;margin:14px 0 24px;padding:0}.rk button{display:grid;grid-template-columns:28px 48px minmax(0,1fr) 92px;gap:10px;align-items:center;width:100%;min-height:52px;padding:8px;border-top:1px solid var(--grid)}
+.rk button:hover{background:light-dark(#f2f6fc,#222a33)}.rk strong{font-size:22px;font-variant-numeric:tabular-nums}.rk b{font-weight:600}.rk small{white-space:pre;color:var(--soft);font-size:13px;text-align:end}.rk i{font-style:normal;font-weight:700;font-size:14px;white-space:nowrap}
+#map{grid-column:1/-1}#plot{position:relative;margin-top:14px}#plot text{fill:var(--ink);font-size:13px}#plot .q{font-size:14px;font-weight:700;fill:var(--soft)}#plot .a{fill:var(--soft)}#plot line{stroke:var(--grid)}#plot line.z{stroke:var(--soft);stroke-dasharray:4 4}
+#plot circle{stroke:var(--card);stroke-width:2;cursor:pointer}#plot circle:hover{stroke:var(--ink)}
+#mt{position:absolute;background:var(--ink);color:var(--card);font-size:13px;padding:8px 10px;border-radius:8px;pointer-events:none;max-width:260px;white-space:pre-line}
+.zs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px;margin-top:20px}.zs h3{margin:0}.zs p{font-size:14px;margin:0 0 6px}.zs button{display:block;width:100%;padding:8px 0;border-top:1px solid var(--grid);font-size:15px}.zs button:hover{text-decoration:underline}.zs small{display:block;color:var(--soft);font-size:13px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 6px -1px 0}
+</style></head><body>
+<header><h1>What people want</h1><p id="sub"></p></header>
+<main><section id="map"><h2>Theme map</h2><p id="mp"></p><div id="plot"></div><div class="zs"></div></section><section id="news"><h2>News power ranking</h2><p>By explosive videos in the last 7 days. A topic with none leaves the list.</p><ol class="rk"></ol><h3>All news topics</h3><p>Last 7 days against the 7 before</p></section>
+<section id="lasting"><h2>Lasting power ranking</h2><p>Each explosive video gives 10 points, which lose half their value every 14 days.</p><ol class="rk"></ol><h3>All lasting problems</h3><p>Last 30 days against 6 months</p></section></main>
+<dialog id="d"><button id="x" type="button">Close</button><h2 id="t"></h2><div id="body"></div></dialog>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>{
+const R=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const pc=v=>(v*100).toFixed(v&&v<.1?1:0)+'%',above=g=>g.n?(g.hits+g.good)/g.n:0;
+const bar=g=>{const t=el('span','m');if(g.n)for(const[n,c]of[[g.hits,'--line'],[g.good,'--good']])if(n){const i=el('i');i.style.cssText=`width:${n/g.n*100}%;background:var(${c})`;t.append(i)}t.append(el('u'));return t};
+const key=()=>{const p=el('p');p.style.fontSize='14px';for(const[c,t]of[['--line','explosive'],['--good','good'],['--track','weak']]){const i=el('i');i.style.cssText=`display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 5px -1px 0;background:var(${c})`;const s=el('span');s.style.marginRight='16px';s.append(i,t);p.append(s)}p.append('Black mark: half of the videos');return p};
+const NS='http://www.w3.org/2000/svg',S=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+$('sub').textContent=`${R.videos.toLocaleString('en')} videos from ${R.channels} channels. Explosive: top 20% of its own channel. Good: above that channel's normal. Updated ${R.updated}.`;
+const ARROW={up:'▲ ',down:'▼ ',flat:''};
+function path(v,w,h,max){return v.map((y,i)=>(i?'L':'M')+(i/(v.length-1)*w).toFixed(1)+' '+(h-y/max*h).toFixed(1)).join('')}
+const diff=g=>Math.round((g.now-g.base)*100);
+function row(g,kind){
+ const b=el('button','r');b.type='button';b.onclick=()=>detail(g,kind);
+ const n=el('span'),nm=el('b','',''),a=el('span',g.trend,ARROW[g.trend]);nm.append(a,g.name);if(g.new)nm.append(' ',el('span','new','not on your map'));
+ n.append(nm,el('small','',(g.hits?(g.trend!=='flat'?`${pc(g.base)} to ${pc(g.now)} of explosive videos`:g.now?`${pc(g.now)} of explosive videos in ${kind==='news'?7:30} days`:`none explosive in ${kind==='news'?7:30} days`)+(kind==='news'?`, ${g.BR} BR and ${g.US} US channels`:` · ${g.BR} BR and ${g.US} US channels in 6 months`):`${g.n||g.list.length} ${(g.n||g.list.length)===1?'video':'videos'}${g.n?'':', older than 7 days'}`)+(g.talk>=1.3?` · comments ${g.talk}x normal`:'')));
+ const s=S('svg',{viewBox:'0 0 96 30','aria-hidden':'true'});s.append(S('path',{d:path(g.line,96,28,Math.max(...g.line,.01))}));
+ const m=el('span');m.append(bar(g),el('small','',g.early?(g.n?`${g.hits+g.good} of ${g.n} above normal, too early`:'none this week'):`${pc(above(g))} above normal`));
+ b.classList.add('s');const w=el('span'),d=diff(g);w.append(s,el('small',g.trend,`${d>0?'▲ +':d<0?'▼ −':''}${Math.abs(d)} pts`));b.append(n,w);const q=el('span');q.append(el('strong','',g.hits),el('small','',g.n?`of ${g.n}`:''));b.append(q);
+ b.append(m);return b}
+function table(kind,how){
+ const SORT={Trend:g=>g.now-g.base,Explosive:g=>g.hits,'Above normal':above},box=$(kind),old=kind==='news'?R.news.filter(g=>!g.n&&g.trend==='flat'):[],all=R[kind].filter(g=>!old.includes(g)),head=el('div','r s h'),body=el('div'),note=box.querySelector('h3+p');let by='Explosive',dir=-1;
+ const up=t=>all.filter(g=>g.trend===t).map(g=>g.name).join('; '),c=up('up'),f=up('down');
+ note.textContent+=c||f?`.${c?` Climbing: ${c}.`:''}${f?` Falling: ${f}.`:''}`:'. Nothing is moving enough to call.';note.textContent+=` Trend: ${how}. Colored when the change is big enough to trust.`;
+ const bs=Object.keys(SORT).map(k=>{const b=el('button');b.type='button';b.onclick=()=>{dir=by===k?-dir:-1;by=k;draw()};return[k,b]});
+ function draw(){
+  for(const[k,b]of bs){b.textContent=k+(k===by?dir<0?' ▼':' ▲':'');b.setAttribute('aria-pressed',k===by);b.title=`Sort by ${k.toLowerCase()}${k===by?dir<0?', now highest first':', now lowest first':''}`}
+  body.replaceChildren(...[...all].sort((a,b)=>last(a)-last(b)||dir*(SORT[by](a)-SORT[by](b))||above(b)-above(a)||b.n-a.n).map(g=>row(g,kind)))}
+ // too few videos go last, unless sorting by trend and the move is big enough to trust
+ function last(g){return g.early&&!(by==='Trend'&&g.trend!=='flat')}
+ head.append(el('span'),...bs.map(x=>x[1]));box.append(head,body);draw();
+ if(old.length){const d=el('details');d.append(el('summary','',`No videos this week (${old.length})`),...old.map(g=>row(g,kind)));box.append(d)}}
+function card(v){const a=el('a');a.href='https://www.youtube.com/watch?v='+encodeURIComponent(v.id);a.target='_blank';a.rel='noopener';
+ const i=el('img');i.src=`https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg`;i.alt='';i.loading='lazy';
+ a.append(i,v.t,el('small','',`${v.v>=1e6?(v.v/1e6).toFixed(1)+'M':v.v>=1e3?Math.round(v.v/1e3)+'k':v.v} views, ${v.x}x normal`),el('small','',v.k==null?'comments off':`comments ${v.k}x normal`),el('small','',`${v.c} (${v.p}), ${v.a<14?v.a+' days':v.a<60?Math.round(v.a/7)+' weeks':Math.round(v.a/30)+' months'} ago`));return a}
+function chart(g,kind){
+ const wrap=el('div'),box=el('div');box.id='c';const W=1000,H=150,n=g.line.length,max=Math.max(...g.line,...g.made,.01),step=kind==='news'?1:7;
+ const SR=[['made','--p1','Share of videos made'],['line','--p0','Share of explosive videos']],X=i=>i/(n-1)*W,Y=v=>H-v/max*H;
+ const s=S('svg',{viewBox:`0 0 ${W} ${H+24}`,role:'img','aria-label':SR.map(([k,,t])=>`${t}, now ${pc(g[k].at(-1))}`).join('; ')});
+ const day=i=>new Date(new Date(R.updated.slice(0,10)+'T12:00')-(n-1-i)*step*864e5).toLocaleDateString('en',{day:'numeric',month:'short'});
+ s.append(S('line',{x1:0,x2:W,y1:H,y2:H}),S('line',{x1:0,x2:W,y1:0,y2:0}),S('text',{x:0,y:-6},pc(max)));
+ for(const i of[0,Math.floor((n-1)/2),n-1])s.append(S('text',{x:X(i),y:H+20,'text-anchor':i?i===n-1?'end':'middle':'start'},day(i)));
+ const dots=SR.map(([k,c])=>{s.append(S('path',{d:path(g[k],W,H,max),style:`stroke:var(${c})`}));const d=S('circle',{r:5,style:`fill:var(${c})`});s.append(d);return d});
+ const at=i=>dots.forEach((d,j)=>{d.setAttribute('cx',X(i));d.setAttribute('cy',Y(g[SR[j][0]][i]))});at(n-1);
+ const tip=el('div');tip.id='tip';tip.hidden=true;box.append(s,tip);
+ box.onpointermove=e=>{const r=s.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left)/r.width*(n-1))));at(i);tip.hidden=false;tip.textContent=`${day(i)}: ${pc(g.line[i])} of explosive, ${pc(g.made[i])} of videos made`;tip.style.left=Math.max(150,Math.min(r.width-150,i/(n-1)*r.width))+'px'};
+ box.onpointerleave=()=>{tip.hidden=true;at(n-1)};
+ const p=el('p');p.style.fontSize='14px';for(const[k,c,t]of[...SR].reverse()){const i=el('i'),q=el('span','',`${t}: ${pc(g[k].at(-1))} now`);i.style.cssText=`display:inline-block;width:14px;height:3px;margin:0 6px 4px 0;background:var(${c})`;q.prepend(i);q.style.marginRight='20px';p.append(q)}
+ wrap.append(p,box);return wrap}
+function ages(g){const a=[...g.list,...(g.old||[])].map(v=>v.a),n=f=>a.filter(f).length;
+ return `${a.length} videos: ${n(x=>x<30)} under 30 days (heat), ${n(x=>x>=30&&x<=90)} from 30 to 90 days (bubble size and early warning), ${n(x=>x>90)} over 90 days (staying power)`}
+function detail(g,kind){
+ $('t').textContent=g.name;const k=el('div','k'),num=(b,s)=>{const x=el('div');x.append(el('b','',b),el('small','',s));k.append(x)};
+ num(pc(g.now),`of explosive ${kind==='news'?'news videos, last 7 days':'lasting videos, last 30 days'} (before: ${pc(g.base)})`);
+ num(g.early?'Too early':pc(above(g)),`above normal: ${g.hits} explosive and ${g.good} good, of ${g.n} videos`);
+ num(g.talk==null?'Too few':g.talk+'x','normal comments per view');
+ num(`${g.hBR} of ${g.nBR}`,`explosive in Brazil, ${g.BR} channels`);num(`${g.hUS} of ${g.nUS}`,`explosive in the US, ${g.US} channels`);
+ const b=$('body');b.replaceChildren(k,el('p','',ages(g)),el('h3','','Wanted against made. Blue above orange: people want it more than creators make it'),chart(g,kind));
+ const grid=vs=>{const d=el('div','g');d.append(...vs.map(card));return d};
+ for(const[l,t]of[[2,'Explosive'],[1,'Good, above normal'],[0,'Weak']]){const vs=g.list.filter(v=>v.l===l);if(vs.length){const d=el('details');d.open=true;d.append(el('summary','',`${t} (${vs.length}${kind==='news'?', last 30 days':''})`),grid(vs));b.append(d)}}
+ for(const[t,f]of[['30 to 90 days old',v=>v.a<=90],['Over 90 days old, the staying power',v=>v.a>90]]){const vs=(g.old||[]).filter(f).sort((x,y)=>y.v/y.a-x.v/x.a);if(vs.length){const d=el('details');d.open=true;d.append(el('summary','',`${t} (${vs.length})`),grid(vs));b.append(d)}}
+ $('d').showModal();$('d').scrollTop=0}
+$('x').onclick=()=>$('d').close();$('d').onclick=e=>{if(e.target===$('d'))$('d').close()};
+function pie(){
+ const c=R.lasting.map(g=>[g,g.list.filter(v=>v.l===2&&v.a<=30).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),total=c.reduce((s,x)=>s+x[1],0);if(!total)return;
+ const top=c.filter(x=>x[1]>1).slice(0,6),rest=c.slice(top.length),sl=top.map(([g,n],i)=>({g,n,t:g.name,c:i}));
+ if(rest.length)sl.push({n:rest.reduce((s,x)=>s+x[1],0),t:rest.length===1?rest[0][0].name:`${rest.length} other problems`,c:6});
+ const s=S('svg',{viewBox:'-100 -100 200 200',role:'img','aria-label':sl.map(x=>`${x.t}: ${x.n} of ${total}`).join('; ')}),box=el('div','pie'),leg=el('div');let a=0;
+ for(const x of sl){const f=x.n/total,b=a+f*2*Math.PI,pt=q=>`${(98*Math.sin(q)).toFixed(2)} ${(-98*Math.cos(q)).toFixed(2)}`;
+  const e=S('path',{style:`fill:var(--p${x.c})`,d:f===1?'M0 -98A98 98 0 1 1 -.01 -98Z':`M0 0L${pt(a)}A98 98 0 ${f>.5?1:0} 1 ${pt(b)}Z`});e.append(S('title',{},`${x.t}: ${x.n} of ${total} videos`));if(x.g){e.style.cursor='pointer';e.onclick=()=>detail(x.g,'lasting')}s.append(e);a=b;
+  const l=el(x.g?'button':'div'),i=el('i');if(x.g){l.type='button';l.onclick=()=>detail(x.g,'lasting')}i.style.background=`var(--p${x.c})`;l.append(i,el('b','',Math.round(f*100)+'%'),el('span','',x.t));leg.append(l)}
+ box.append(s,leg);$('lasting').append(el('h3','',`Explosive videos in the last 30 days (${total})`),box)}
+function rank(kind){const o=$(kind).querySelector('.rk');
+ R.rank[kind].forEach((r,i)=>{const b=el('button'),m=r.move,li=el('li');b.type='button';b.onclick=()=>detail(R[kind].find(g=>g.name===r.name),kind);
+  const a=el('i',m==='new'||m>0?'up':m<0?'down':'',m==='new'?'NEW':m>0?`▲ ${m}`:m<0?`▼ ${-m}`:'=');a.title='Move since yesterday';
+  b.append(el('strong','',i+1),a,el('b','',r.name),el('small','',kind==='news'?`${r.e7} explosive`:`${r.pts} pts\n${r.e30} in 30 days`));li.append(b);o.append(li)});
+ if(!R.rank[kind].length)o.append(el('li','','Nothing exploded.'))}
+function themeMap(){
+ const M=R.map,up=M.stage==='growth',GROW=.2,C={lasting:'--p0',news:'--p1'},big=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?Math.round(v/1e3)+'k':v;
+ const none30=r=>r.grow==null&&!r.nheat,gr=r=>none30(r)?'no videos under 30 days':r.grow==null?'new, no views the week before':r.grow>=10?'over +1,000%':`${r.grow>0?'+':r.grow<0?'−':''}${Math.round(Math.abs(r.grow)*100)}%`;
+ const Z=[['Spike','Post now or skip'],['Best themes','Rising and lasting'],['Ignore','Falling and short-lived'],['Evergreen','Steady library videos']],mid=k=>{const a=M.rows.map(r=>r[k]).filter(v=>v!=null).sort((a,b)=>a-b),h=a.length>>1;return a.length?a.length%2?a[h]:(a[h-1]+a[h])/2:1},HM=mid('heat'),SM=mid('stay'),
+  zone=r=>((up?!none30(r)&&(r.grow==null||r.grow>=GROW):r.heat!=null&&r.heat>=HM)?0:2)+(r.stay!=null&&r.stay>=SM?1:0),
+  pd=(v,n,none)=>v==null?none:`${big(v)} views/day (${n} ${n===1?'video':'videos'})`,
+  info=r=>[up?`Growth: ${gr(r)}`:`Heat: ${pd(r.heat,r.nheat,'no videos under 30 days')}`,`Staying power: ${pd(r.stay,r.nstay,'no videos over 90 days')}`,`${big(r.total)} views in total`,...(r.keep==null?[]:[`${r.lasts?'Likely to last':'Early warning'}: keeps ${Math.round(r.keep*100)}% of its lifetime views/day, other themes ${Math.round(r.others*100)}% (${r.nkeep} ${r.nkeep===1?'video':'videos'} from 30 to 90 days)`]),ages(R[r.kind].find(g=>g.name===r.name))];
+ if(!up){Z[1][1]='Hot and lasting';Z[2][1]='Cold and short-lived';Z[0][1]='Hot, but no lasting record'}
+ const open=r=>detail(R[r.kind].find(g=>g.name===r.name),r.kind),rows=[...M.rows].sort((a,b)=>b.total-a.total);
+ const p=$('mp');p.append('Bubble size: total views. ');for(const[k,t]of[['lasting','Lasting problem'],['news','News']]){const i=el('i','dot');i.style.background=`var(${C[k]})`;const s=el('span','');s.style.margin='0 14px 0 4px';s.append(i,t);p.append(s)}
+ if(M.stage!=='lifetime'){const i=el('i','dot');i.style.background='var(--soft)';i.style.boxShadow='inset 0 0 0 2px var(--soft),inset 0 0 0 4px #fff';p.append(i,'Likely to last: videos from 30 to 90 days old keep more of their views/day than in other themes (3 videos or more)')}
+ p.append(el('br'),{lifetime:`Stand-in until there are 7 days of tracking (now ${M.tracked}). Views/day is each video's total views divided by its days since publishing, so an old video that spiked once and died can still score high. Dashed lines: the middle theme.`,
+  current:`Views/day is the average of each video's last 7 daily gains. On day 15 of tracking (now day ${M.tracked+1}), heat becomes week-over-week growth. Dashed lines: the middle theme.`,
+  growth:'Growth: views gained by videos under 30 days old in the last 7 days against the 7 before. Staying power: views/day, the average of the last 14 daily gains. Dashed lines: +20% growth and the middle theme.'}[M.stage]);
+ const box=$('plot');let was=0;
+ function draw(){
+  const W=box.clientWidth,phone=W<620,H=phone?460:560,L=52,B=H-44,T=26,lo=-2.4,hi=2.2,Yg=g=>{const v=g==null?hi:Math.max(lo,Math.min(hi,Math.log2(1+Math.max(g,-.99))));return T+(phone?34:50)+(hi-v)/(hi-lo)*(B-T-(phone?66:86))};
+  if(W===was)return;was=W;const s=S('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Themes by staying power and momentum. The same data is listed by zone below.'}),max=rows[0]?.total||1;
+  const lg=k=>{const a=M.rows.map(r=>r[k]).filter(v=>v>0);return[Math.log10(Math.min(...a,1e9))-.15,Math.log10(Math.max(...a,1))+.15]},[h0,h1]=lg('heat'),[s0,s1]=lg('stay'),none=L+(phone?24:60),bot=B-30;
+  const Yh=v=>v==null?bot:bot-(phone?26:36)-(Math.log10(Math.max(v,1))-h0)/(h1-h0)*(bot-(phone?26:36)-T-(phone?30:46)),Xs=v=>v==null?none:none+(phone?30:70)+(Math.log10(Math.max(v,1))-s0)/(s1-s0)*(W-(phone?30:60)-none-(phone?30:70)),px=r=>Xs(r.stay),py=r=>up?Yg(none30(r)?-1:r.grow):Yh(r.heat);
+  const ty=up?[-.75,-.5,0,1,3].map(g=>[Yg(g),(g>0?'+':g<0?'−':'')+Math.abs(g*100)+'%']):[[null,'none'],...[10,100,1e3,1e4,1e5,1e6].filter(v=>Math.log10(v)>=h0&&Math.log10(v)<=h1).map(v=>[v,big(v)])].map(([v,t])=>[Yh(v),t]),tx=[[null,'none'],...[10,100,1e3,1e4,1e5,1e6].filter(v=>Math.log10(v)>=s0&&Math.log10(v)<=s1).map(v=>[v,big(v)])].map(([v,t])=>[Xs(v),t]);
+  for(const[y,t]of ty)s.append(S('line',{x1:L,x2:W,y1:y,y2:y}),S('text',{class:'a',x:L-6,y:y+4,'text-anchor':'end'},t));
+  for(const[x,t]of tx)s.append(S('text',{class:'a',x,y:B+18,'text-anchor':'middle'},t));
+  s.append(S('text',{class:'a',x:(L+W)/2,y:H-6,'text-anchor':'middle'},phone?'Views/day, videos over 90 days old':`Staying power: median ${M.stage==='lifetime'?'':'current '}views/day of videos over 90 days old`),S('line',{class:'z',x1:Xs(SM),x2:Xs(SM),y1:T,y2:B}),S('line',{class:'z',x1:L,x2:W,y1:up?Yg(GROW):Yh(HM),y2:up?Yg(GROW):Yh(HM)}),S('text',{class:'a',x:L-46,y:T-10},up?'Growth':'Heat'));
+  const used=[];[[L+8,T-10,'start'],[W-6,T-10,'end'],[L+8,B-6,'start'],[W-6,B-6,'end']].forEach(([x,y,a],i)=>{const t=Z[i][0]+(phone?'':': '+Z[i][1].toLowerCase()),w=t.length*8;s.append(S('text',{class:'q',x,y,'text-anchor':a},t));used.push([a==='end'?x-w:x,y-14,a==='end'?x:x+w,y+4])});
+  const tip=el('div');tip.id='mt';tip.hidden=true;box.replaceChildren(s,tip);
+  const pts=rows.map(r=>({r,x:px(r),y:py(r),q:Math.max(6,Math.sqrt(r.total/max)*(phone?16:24))}));
+  for(const o of pts){const c=S('circle',{cx:o.x,cy:o.y,r:o.q,style:`fill:var(${C[o.r.kind]});fill-opacity:.8`});
+   c.onclick=()=>open(o.r);c.onpointermove=()=>{tip.hidden=false;tip.textContent=[o.r.name,...info(o.r)].join('\n');tip.style.left=Math.max(0,Math.min(W-265,o.x+o.q+6))+'px';tip.style.top=Math.max(0,o.y-40)+'px'};c.onpointerleave=()=>{tip.hidden=true};s.append(c);if(o.r.lasts)s.append(S('circle',{cx:o.x,cy:o.y,r:o.q-3,style:'fill:none;stroke:#fff;pointer-events:none'}))}
+  const hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],balls=pts.map(o=>[o.x-o.q,o.y-o.q,o.x+o.q,o.y+o.q]);
+  for(const[j,o]of pts.entries()){const t=o.r.name.length>32?o.r.name.slice(0,30).trimEnd()+'…':o.r.name,e=S('text',{},t);s.append(e);const w=e.getComputedTextLength();
+   const spots=[[o.x+o.q+5,o.y+4],[o.x-o.q-5-w,o.y+4],[o.x-w/2,o.y-o.q-6],[o.x-w/2,o.y+o.q+15]],free=over=>spots.find(([x,y])=>{const b=[x-2,y-12,x+w+2,y+4];return x>=L&&x+w<=W&&y>T+10&&y<B&&!used.some(u=>hit(u,b))&&(over||!balls.some((u,i)=>i!==j&&hit(u,b)))}),spot=free()||j<6&&free(1);
+   if(spot){e.setAttribute('x',spot[0]);e.setAttribute('y',spot[1]);used.push([spot[0]-2,spot[1]-12,spot[0]+w+2,spot[1]+4])}else e.remove()}}
+ draw();new ResizeObserver(draw).observe(box);
+ const zs=$('map').querySelector('.zs');for(const i of[1,0,3,2]){const d=el('div');d.append(el('h3','',Z[i][0]),el('p','',Z[i][1]));const m=rows.filter(r=>zone(r)===i);
+  for(const r of m){const b=el('button');b.type='button';b.onclick=()=>open(r);const o=el('i','dot');o.style.background=`var(${C[r.kind]})`;b.append(o,r.name,el('small','',info(r).slice(0,-1).join(' · ')));d.append(b)}
+  if(!m.length)d.append(el('p','','None today.'));zs.append(d)}}
+document.querySelector('header').append(key());rank('news');rank('lasting');themeMap();pie();table('news','share of explosive news videos this week minus last week');table('lasting','share of explosive videos in 30 days minus its 6-month share');
+}</script></body></html>

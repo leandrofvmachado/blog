@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily radar of AI YouTube channels, posted to Slack
+
+[Service]
+Type=oneshot
+# right after boot or wake-up the network may not be ready
+ExecStartPre=/usr/bin/nm-online -q -t 300
+ExecStart=/usr/bin/python3 %h/Documents/projects/blog/tools/radar/radar.py --post
+# does something only once a week: the Saturday videos
+ExecStart=/usr/bin/python3 %h/Documents/projects/blog/tools/radar/cycle.py --saturday
+StandardOutput=append:%h/Documents/projects/blog/tools/radar/data/cron.log
+StandardError=inherit

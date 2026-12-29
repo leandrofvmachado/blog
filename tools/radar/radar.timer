@@ -1,0 +1,9 @@
+[Unit]
+Description=Run the radar at 8:00, or as soon as the computer is on if 8:00 was missed
+
+[Timer]
+OnCalendar=*-*-* 08:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
