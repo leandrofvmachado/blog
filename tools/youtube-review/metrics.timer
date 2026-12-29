@@ -1,0 +1,9 @@
+[Unit]
+Description=Run the YouTube metrics at 9:00, or as soon as the computer is on if 9:00 was missed
+
+[Timer]
+OnCalendar=*-*-* 09:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

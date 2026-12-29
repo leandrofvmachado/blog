@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """YouTube improvement routine.
 
-Daily run (cron): fetches YouTube Analytics for the channel, applies the
+Daily run (youtube-metrics.timer): fetches YouTube Analytics for the channel, applies the
 checkpoints below, writes an HTML report to reports/ and opens it.
 
   48h      early signal (CTR, retention) for videos published 2-4 days ago
@@ -37,7 +37,7 @@ DATA_API = "https://www.googleapis.com/youtube/v3"
 ANALYTICS = "https://youtubeanalytics.googleapis.com/v2/reports"
 REPORTING = "https://youtubereporting.googleapis.com/v1"
 REACH_REPORT = "channel_reach_basic_a1"
-# cron's PATH only has the system Node 18; playwright-core needs 20+, which mise installs
+# the timer may only see the system Node 18; playwright-core needs 20+, which mise installs
 MISE_NODE = Path.home() / ".local/share/mise/installs/node/latest/bin/node"
 NODE = str(MISE_NODE) if MISE_NODE.exists() else "node"
 TODAY = date.today()
@@ -742,7 +742,7 @@ def post_slack(text):
 
 
 def open_page(path):
-    # cron has no desktop session env; point xdg-open at the logged-in session.
+    # a scheduled run may have no desktop session env; point xdg-open at the logged-in session.
     uid = os.getuid()
     env = dict(os.environ)
     env.setdefault("XDG_RUNTIME_DIR", f"/run/user/{uid}")

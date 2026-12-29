@@ -5,7 +5,8 @@ description: Run the YouTube channel metrics routine (tools/youtube-review/revie
 
 # YouTube review
 
-A daily cron already runs it at 09:00 (`crontab -l`). Run it by hand when the user asks.
+A systemd timer (`youtube-metrics.timer`, files `metrics.timer` and `metrics.service`) already runs it at 09:00, or as soon as
+the computer is on if 09:00 was missed. It waits up to 1 hour for Chrome to open. Run it by hand when the user asks.
 
 ```bash
 python3 tools/youtube-review/review.py            # daily run, opens the HTML
@@ -20,7 +21,7 @@ scraping through `studio.mjs`): tell the user to click Allow; it waits 5 minutes
 
 Output: `tools/youtube-review/reports/<date>.html` and `<date>.md`. Read the `.md`.
 
-Every run, cron included, also posts a short summary (or the error) to Slack `#videos` as the
+Every run, timer included, also posts a short summary (or the error) to Slack `#videos` as the
 "Métricas" agent, through `post_slack` in `review.py`. Do not post it again by hand.
 It includes one retention line per long video under 9 days old (`retention.py`, `daily_line`): people
 kept at 0:30 against the channel, no verdict under 30 people. The diagnosis is the retencao skill.

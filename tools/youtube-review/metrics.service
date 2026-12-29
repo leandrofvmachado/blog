@@ -1,0 +1,14 @@
+[Unit]
+Description=Daily YouTube metrics report, posted to Slack
+
+[Service]
+Type=oneshot
+# right after boot or wake-up the network may not be ready
+ExecStartPre=/usr/bin/nm-online -q -t 300
+# CTR is read through the open Chrome: wait up to 1 hour for it, then run without it
+ExecStartPre=/bin/bash -c 'for i in {1..360}; do read -r p < ~/.config/google-chrome/DevToolsActivePort && (exec 3<>/dev/tcp/127.0.0.1/$$p) && break; sleep 10; done 2>/dev/null; true'
+ExecStart=/usr/bin/python3 %h/Documents/projects/blog/tools/youtube-review/review.py
+# the report opens in the browser, which must stay open when the service ends
+KillMode=process
+StandardOutput=append:%h/Documents/projects/blog/tools/youtube-review/data/cron.log
+StandardError=inherit
