@@ -4,6 +4,7 @@
 //   node deck.mjs render <deck.html> <timeline.json> <audio> <out.mp4> [--fps 30] [--start s] [--end s]
 //     Plays the deck on the timeline's times and muxes the voiceover into an MP4.
 //     Resumable: run the same command again after an interruption.
+//     A full render first runs check.py and stops if it fails; a --start/--end preview does not.
 //     --size 1080x1920 renders a vertical page (the /reels skill); default 1920x1080.
 // Rendering is frame by frame on a virtual clock (all CSS animations are paused and seeked),
 // so the output never drops frames, however slow the machine is.
@@ -11,8 +12,8 @@ import { chromium } from 'playwright-core';
 import { spawn, execFileSync } from 'node:child_process';
 import { writeFileSync, readFileSync, existsSync, mkdirSync, renameSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { resolve, dirname, delimiter } from 'node:path';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
 const [, , mode, deckPath, ...rest] = process.argv;
@@ -63,6 +64,14 @@ else if (mode === 'render') {
   const start = opt('start', 0);
   const end = opt('end', Math.max(audioLen, events.at(-1).t + 4) + 1);
 
+  // Shorts (--size) have their own rhythm and rules, so only a full 16:9 video goes through the gate.
+  if (!rest.includes('--size') && start <= 0 && end >= events.at(-1).t) {
+    try {
+      execFileSync('/usr/bin/python3', [fileURLToPath(new URL('check.py', import.meta.url)), 'before', deckPath, timelinePath, audio],
+        { stdio: 'inherit', env: { ...process.env, PATH: dirname(process.execPath) + delimiter + process.env.PATH } });
+    } catch { console.error('not rendered: check.py failed'); process.exit(1); }
+  }
+
   // Video is rendered in chunks cut at slide changes (a new slide starts its animations from
   // zero anyway, so the cut is seamless). Finished chunks are kept: an interrupted render
   // resumes from the first missing one. Audio is muxed once at the end.
@@ -72,15 +81,24 @@ else if (mode === 'render') {
   const partsDir = outPath + '.parts';
   mkdirSync(partsDir, { recursive: true });
   const key = `${fps}-${start}-${end}-${createHash('md5').update(JSON.stringify(events)).update(readFileSync(deckPath)).digest('hex').slice(0, 8)}`;
-  const parts = [];
+  const parts = [], frozen = [];
   const t0 = Date.now();
   for (let c = 0; c < cuts.length - 1; c++) {
     const part = `${partsDir}/${key}-${String(c).padStart(3, '0')}.mp4`;
     parts.push(part);
     if (existsSync(part)) continue;
-    await renderChunk(cuts[c], cuts[c + 1], part + '.tmp.mp4');
+    const miss = await renderChunk(cuts[c], cuts[c + 1], part + '.tmp.mp4');
+    if (miss) {  // keep it to look at, but not as a finished chunk: the next run renders it again
+      renameSync(part + '.tmp.mp4', part + '.frozen.mp4');
+      frozen.push(`${miss} clip seeks timed out between ${cuts[c].toFixed(0)}s and ${cuts[c + 1].toFixed(0)}s: ${part}.frozen.mp4`);
+      continue;
+    }
     renameSync(part + '.tmp.mp4', part);
     console.log(`\rchunk ${c + 1}/${cuts.length - 1} done: ${cuts[c + 1].toFixed(0)}s / ${end.toFixed(0)}s  (${((Date.now() - t0) / 1000).toFixed(0)}s elapsed)`);
+  }
+  if (frozen.length) {
+    console.error(`\nFAILED, clips may be frozen. Run again to redo only these chunks; if it repeats, re-encode the clip:\n${frozen.join('\n')}`);
+    process.exit(1);
   }
   writeFileSync(`${partsDir}/list.txt`, parts.map(p => `file '${resolve(p).replace(/'/g, "'\\''")}'`).join('\n'));
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', `${partsDir}/list.txt`,
@@ -121,10 +139,10 @@ else if (mode === 'render') {
       if (f % (fps * 10) === 0) process.stdout.write(`\r${vt.toFixed(0)}s / ${end.toFixed(0)}s  (${((Date.now() - t0) / 1000).toFixed(0)}s elapsed)`);
     }
     const miss = await page.evaluate(() => window.__seekMiss || 0);
-    if (miss) console.log(`\nWARNING: ${miss} clip seeks timed out between ${from.toFixed(0)}s and ${to.toFixed(0)}s; check that the clip is not frozen`);
     ff.stdin.end();
     await new Promise((ok, ko) => ff.on('close', c => c ? ko(new Error('ffmpeg exit ' + c)) : ok()));
     await browser.close();
+    return miss;
   }
 }
 

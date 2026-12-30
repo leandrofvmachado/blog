@@ -1,0 +1,98 @@
+/* Motion style. .ab = every scene; .mv = the bar race. Classes are explained in build_example.py. */
+.ab{background:#0d0d0d!important;overflow:hidden;color:#f4f4f0;padding:0!important}
+.ab *{box-sizing:border-box}.ab .p{position:absolute}
+.ab .y{color:#f2c14e}.ab .B{font-family:Brico;font-weight:800;font-stretch:75%;line-height:.95;white-space:nowrap}
+.ab .lg{position:absolute;right:96px;top:72px;width:84px;height:84px;border-radius:13px;z-index:9}
+.ab .sr{position:absolute;left:120px;bottom:58px;font:400 30px/1 var(--font);color:#b5b5af}
+.ab [data-step],.ab [data-out]{transition:none}.ab [data-step]:not(.on){opacity:0;transform:none}
+.ab.cur .in{animation:ain .42s cubic-bezier(.16,1,.3,1) both}
+@keyframes ain{from{transform:translateX(520px);opacity:0;filter:url(#whip)}55%{filter:url(#whip2)}75%{filter:none}to{transform:none;opacity:1;filter:none}}
+.ab.cur .w{display:inline-block;animation:aw .45s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--d)*1s)}
+@keyframes aw{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+.ab.cur .drift{animation:drift 14s linear both}
+/* 1: one session, then 400 thousand */
+.wall{left:-160px;top:-112px;width:2240px;height:1344px;background:url("data:image/svg+xml,TILE") 0 0/160px 112px;transform-origin:1040px 616px}
+.ab.cur .wall{animation:zo 4.4s cubic-bezier(.6,0,.2,1) both}
+@keyframes zo{0%,20%{transform:scale(9)}100%{transform:scale(1)}}
+.shade{inset:0;background:radial-gradient(ellipse 62% 50% at 50% 50%,#0d0d0df5 45%,#0d0d0d55 100%)}
+.ab.cur .shade{animation:fi 1.4s 2.2s both}@keyframes fi{from{opacity:0}to{opacity:1}}
+.cnt{left:0;right:0;top:330px;text-align:center;font-size:400px}
+.cnt:after{content:counter(v) " mil";counter-reset:v var(--n)}
+.ab.cur .cnt{animation:c400 2.3s 2.3s cubic-bezier(.3,0,.2,1) both,fi .3s 2.3s both}@keyframes c400{from{--n:0}to{--n:400}}
+.sub{left:0;right:0;top:740px;text-align:center;font-size:84px;font-weight:600!important}
+/* 2: two pins on the same ruler */
+.rul{left:120px;top:560px;width:1680px;height:10px;border-radius:5px;background:#4a4a4a}
+.ab.cur .rul{animation:gr .6s cubic-bezier(.16,1,.3,1) both;transform-origin:0 50%}@keyframes gr{from{transform:scaleX(0)}to{transform:none}}
+.tk{top:592px;font:600 48px/1 Brico;color:#b5b5af}
+.mkr{left:120px;top:0;width:0;height:0}
+.mkr i{position:absolute;left:-7px;width:14px;border-radius:7px;background:currentColor}
+.mkr b{position:absolute;counter-reset:v var(--n)}.mkr b:after{content:counter(v) "%"}
+.mkr.on{animation:pn 1.3s cubic-bezier(.3,0,.1,1) both}
+@keyframes pn{from{transform:translateX(0);--n:0;opacity:1}to{transform:translateX(calc(var(--to)*16.8px));--n:var(--to);opacity:1}}
+.zm1{inset:0;transform-origin:calc(120px + 31.5*16.8px) 565px}
+.ab .zm1.zz{animation:zz .9s cubic-bezier(.6,0,.15,1) both}@keyframes zz{from{transform:none}to{transform:translateX(311px) scale(1.42)}}
+.sgm.on{animation:gr .4s .5s cubic-bezier(.16,1,.3,1) both;transform-origin:0 50%}
+.up.on{animation:aw .5s .55s cubic-bezier(.16,1,.3,1) both}
+/* terminal */
+.win2{left:200px;top:190px;width:1420px;height:700px;border-radius:22px;background:#1b1b1b;border:3px solid #3c3c3c;overflow:hidden;font:600 56px/1.5 var(--mono)}
+.win2:before{content:"";position:absolute;left:34px;top:30px;width:22px;height:22px;border-radius:50%;background:#5a5a5a;box-shadow:38px 0 #5a5a5a,76px 0 #5a5a5a}
+.code{left:60px;top:90px;font-size:44px;color:#c9c9c3;white-space:pre}
+.ab.cur .code{animation:sc 2.4s cubic-bezier(.2,0,.6,1) both}@keyframes sc{from{transform:translateY(330px)}to{transform:translateY(-420px)}}
+.ln{left:70px;white-space:pre}
+.ty{display:inline-block;overflow:hidden;vertical-align:bottom;white-space:pre;width:0}
+.car2{display:inline-block;width:.55em;height:1.05em;background:#f2c14e;vertical-align:-.2em}
+.ab.cur .q1{animation:q1 .75s .1s both}.ab.cur .q2{animation:q1 .7s .88s both}
+@keyframes q1{0%{width:0;animation-timing-function:steps(8)}45%{width:8ch}70%{width:8ch;animation-timing-function:steps(8)}100%{width:0}}
+.err.on{animation:er .5s cubic-bezier(.16,1,.3,1) both}@keyframes er{from{opacity:0;transform:translateY(-120px)}to{opacity:1;transform:none}}
+/* chapters */
+.num{left:120px;top:150px;font-size:330px}
+.ph{left:120px;top:560px;font-size:150px;line-height:1.02!important}
+.pic{left:1235px;top:220px;width:620px;height:560px;overflow:visible}
+.pic *{transform-box:fill-box;transform-origin:center}
+.ab.cur .pk{animation:pk .4s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(var(--d)*1s)}@keyframes pk{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.ab.cur .dr{stroke-dasharray:1;animation:dr .3s both;animation-delay:calc(var(--d)*1s)}@keyframes dr{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
+.ab.cur .mvv{animation:mvv .8s .75s cubic-bezier(.6,0,.15,1) both}@keyframes mvv{from{transform:none;fill:#8d8d88}to{transform:translate(var(--x),var(--yy));fill:var(--c)}}
+.ab.cur .kn{animation:kn 1.1s .55s cubic-bezier(.6,0,.15,1) both}
+@keyframes kn{from{d:path("M20 280 C200 20 330 560 230 300 C130 60 520 60 380 320 C260 520 160 180 560 280");stroke:#8d8d88}to{d:path("M20 280 C80 280 140 280 200 280 C260 280 320 280 380 280 C440 280 500 280 560 280");stroke:#f2c14e}}
+.ab.cur .fall{animation:fl .5s cubic-bezier(.3,1.1,.4,1) both;animation-delay:calc(var(--d)*1s)}@keyframes fl{from{opacity:0;transform:translateY(-260px)}to{opacity:1;transform:none}}
+
+/* ---- bar race (.mv) ---- */
+@property --n{syntax:'<integer>';inherits:true;initial-value:0}
+@property --w{syntax:'<number>';inherits:true;initial-value:0}
+.slide.mv{background:#0d0d0d;overflow:hidden;color:#f4f4f0;--px:37px}
+.mv>*,.mv .st>*{position:absolute}
+.mv .st{inset:0;transform-origin:35% 55%}
+.mv.cur .st{animation:drift 27s linear both}@keyframes drift{from{transform:scale(1)}to{transform:scale(1.045)}}
+.mv .lg{right:96px;top:72px;width:84px;height:84px;border-radius:13px}
+/* titles: words come in one by one, the whole line whips out */
+.mv .h{left:120px;top:92px;font:800 132px/1.05 Brico;font-stretch:75%;white-space:nowrap}
+.mv .h span{display:inline-block;margin-right:.24em}
+.mv .h.in span{animation:wd .5s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i)*.13s)}
+@keyframes wd{from{opacity:0;transform:translateX(160px);filter:url(#whip)}60%{filter:none}to{opacity:1;transform:none;filter:none}}
+.mv .h.gone{animation:out .28s cubic-bezier(.6,0,1,.6) both}
+@keyframes out{from{opacity:1;filter:none}15%{filter:url(#whip)}to{opacity:0;transform:translateX(-700px);filter:url(#whip)}}
+.mv .h.off{opacity:0}
+/* bars: width and number run on the same transition */
+.mv .r{left:120px;height:170px;width:calc(var(--w)*var(--px));background:var(--c);border-radius:10px;transition:--w 1.25s cubic-bezier(.22,1,.3,1),--n 1.25s cubic-bezier(.22,1,.3,1),background .4s}
+.mv .r1{top:372px}.mv .r2{top:662px}
+.mv .r b{position:absolute;z-index:3;right:26px;top:50%;transform:translateY(-50%);font:800 132px/1 Brico;font-stretch:75%;color:#0d0d0d;counter-reset:v var(--n);transition:opacity .25s,right .5s cubic-bezier(.16,1,.3,1),color .3s}
+.mv:is(.s4,.s5) .r2 b{right:-270px;color:#f2c14e}
+.mv .r b:after{content:counter(v) "%"}
+.mv .r.z b{opacity:0}
+.mv .l{left:120px;font:600 56px/1 Brico;font-stretch:88%;transition:opacity .25s,transform .35s}
+.mv .l1{top:304px}.mv .l2{top:594px}.mv .l.no{opacity:0;transform:translateX(-50px)}
+/* +5: the gap between the two bar ends */
+.mv .brk{left:calc(120px + 29*var(--px));top:372px;width:calc(5*var(--px));height:460px;border:solid #f4f4f0;border-width:0 5px;opacity:0;transform:scaleY(0);transform-origin:50% 100%;transition:transform .5s cubic-bezier(.16,1,.3,1),opacity .2s}
+.mv .plus{left:1440px;top:470px;font:800 300px/.9 Brico;font-stretch:75%;letter-spacing:4px;opacity:0;transform:translateX(-90px);transition:transform .5s cubic-bezier(.16,1,.3,1),opacity .25s}
+.mv .plus small{display:block;font:600 60px/1 Brico;letter-spacing:0;margin-top:14px}
+.mv.s1 .brk{opacity:.9;transform:none}.mv.s1 .plus{opacity:1;transform:none}
+/* the beginner's bar, picked up and laid on the expert's: once, twice */
+.mv .cp1,.mv .cp2{left:120px;top:372px;width:calc(15*var(--px));height:170px;border-radius:10px;box-sizing:border-box;border:6px solid #0d0d0d;background:#fff3cf;opacity:0;z-index:2}
+.mv.s4 .cp1{animation:c1 .75s cubic-bezier(.5,0,.15,1) both}.mv.s4 .cp2{animation:c2 .85s cubic-bezier(.5,0,.15,1) .7s both}
+@keyframes c1{0%{opacity:0;transform:none}12%{opacity:1}100%{opacity:1;transform:translateY(290px)}}
+@keyframes c2{0%{opacity:0;transform:none}12%{opacity:1}100%{opacity:1;transform:translate(calc(15*var(--px)),290px)}}
+.mv.s5 .cp1{opacity:1;transform:translateY(290px)}.mv.s5 .cp2{opacity:1;transform:translate(calc(15*var(--px)),290px)}
+.mv .cp1,.mv .cp2{display:flex;align-items:center;padding-left:26px;font:800 100px/1 Brico;font-stretch:75%;color:#0d0d0d}
+.mv .dbl{left:900px;top:300px;font:800 400px/.8 Brico;font-stretch:75%;letter-spacing:4px;color:#f2c14e;opacity:0;white-space:nowrap;transform-origin:0 100%}
+.mv.s5 .dbl{animation:tw .55s cubic-bezier(.16,1,.3,1) both}@keyframes tw{from{opacity:0;transform:translateY(120px) scale(.6)}to{opacity:1;transform:none}}
+.mv .sr{left:120px;bottom:58px;font:400 30px/1 var(--font);color:#b5b5af}

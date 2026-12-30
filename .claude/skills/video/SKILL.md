@@ -42,8 +42,10 @@ run /channel-improve, and keep applying the rules until then. No plan: skip this
   after the changed block turns red.
 - Be generous with elements. A slide can carry a lot, because it is revealed in steps
   and the author can stop and explain each step.
-- Simple style, not modern: flat colors, one accent, plain sans font, fades and bars
-  that grow. No gradients, no glow, no 3D, no parallax, no background music.
+- Simple: flat colors, one accent. No gradients, no glow, no 3D, no parallax, no background music in the deck.
+- **The motion does what the sentence says.** Before drawing a step, finish this line: "when the author says X, the
+  viewer sees X happen". If the element only fades in, look for a better motion. In Motion style this is a required
+  list, not advice: see "Act list".
 - Numbers on screen must be right. Check prices and facts (e.g. the `claude-api` skill
   for Claude prices). If the post has a `TODO` the video depends on, make a dashed
   placeholder slide and say so in the report.
@@ -93,10 +95,11 @@ author to read them before recording: a line that was not recorded cannot be fix
 - Calm still applies (memory: video calm motion): straight elements, no bounce, no tilted
   stickers. Fast cuts and live drawings, not noise.
 
-## Four styles: pick one per post
+## Five styles: use Motion unless there is a reason not to
 
-- **Diagram style** (default, the rest of this file): technical posts with a mechanism
-  to draw (cache, tokens, prompts). Light, flat, charts and blocks.
+- **Motion style** (`motion/`, **default**, approved 2026-12-30: "100 times better"): data, ideas, explanations.
+  Flat black, big condensed type, one thing per screen. See below.
+- **Diagram style** (the older default): light, flat, charts and blocks. Only when the author asks for it.
 - **Photo style** (`photo/`): conversation and opinion posts with nothing to diagram
   (lists of products, personal takes, "what I use"). A chart every slide gets boring
   there. The author approved this style on 2026-11-28 for "Tecnologias das quais eu sou ateu".
@@ -106,6 +109,64 @@ author to read them before recording: a line that was not recorded cannot be fix
   An all-photo deck read as "a university presentation" to the author. See below.
 - **Documentary style** (`doc/`, 2026-12-21, the xQc video): a real story told with clips, tweets and
   screen replays. See below.
+
+### Motion style
+
+Working example: `motion/build_example.py` + `motion/motion.css` (the opening of "400 mil sessões" and the bar race).
+Copy the script to the scratchpad, swap the scenes, keep the helpers, run it from the repo root with
+`"html/<Title>.html" "<Title>"`. It assembles the deck itself, so skip step 4 of "How to build".
+Never reuse the example's scenes as they are: they show how to think, each video needs its own.
+
+**Look**
+- Background flat `#0d0d0d`. Not the charcoal gradient (rejected: looks dirty), not navy, not light.
+- Bricolage Grotesque condensed 800 for titles and numbers. No Times-like serif. No handwriting, real or font (rejected: hard to read).
+- One accent, yellow `#f2c14e`, only for the thing that matters. Everything else near-white or gray.
+- One element dominates each screen (a number of 300-400 px). Labels at least 48 px and near-white; only the source line is smaller.
+- Small logo at the top right. No pills, no cards around everything, lots of empty space.
+
+**Act list** (required, before writing any scene). Using the look without the acting is the known failure: the first
+"25 jeitos" deck (2026-12-30) had the black, the font and the yellow, but its text screens only had words sliding in,
+and 25 had to be redone. So write `acts.md` in the scratchpad, one line per screen, *including the short screens between clips*:
+
+| slide.step | the author says | the viewer sees happen |
+|---|---|---|
+| 1.2 | "só para ver as horas" | every app falls off the phone, only the clock stays |
+| 12.0 | "caiu de 195 mil para 33 mil" | the number drops and its bar shrinks with it |
+| 51.1 | "vi no Google… no ChatGPT" | Google is deleted, ChatGPT is typed in its place |
+
+- The right column needs a verb for the thing itself: falls, is deleted, splits, fills, closes, is printed. "Appears",
+  "slides in", "fades in" and "the text shows" are not acts: redo the line.
+- Act out what the sentence says, with the author's own image. Do not add a claim or a metaphor they did not say.
+- A real clip or screenshot counts as the act. On a still page or tweet, mark the line being told as it is told.
+- When the clips are the slides, the screens between them get the same care. That is where it failed.
+- Then run `node tools/voiceover/acts.mjs "html/<Title>.html"`: it lists the slides where words only come in. Fix them all.
+  The full render refuses such a slide too, unless `check.json` `still` has a reason; never write one only to pass.
+  The script cannot tell if the act fits the sentence, so read the act list against the preview frames yourself.
+- Put the act list in the report. /video-assemble times the acts to the recorded words.
+
+**Motion**: match the kind of sentence to an action.
+
+| The author says | The viewer sees |
+|---|---|
+| a huge amount | one item close up, pull back to a wall of them while the number climbs (`.wall`, `.cnt`) |
+| two numbers are close | two pins slide on the same ruler, then a zoom into the gap (`.mkr`, `.zm1`, `.sgm`) |
+| one is N times the other | the small bar is copied onto the big one and fits N times (`.mv`) |
+| doubt, not knowing what to ask | someone types, deletes, tries again (`.ty`) |
+| an error nobody notices | the green check stays while the right answer drops in below (`.err`) |
+| what separates people | one group splits in two (`.mvv`) |
+| it becomes clear | a tangle turns into a straight line (`.kn`) |
+| someone built something | blocks fall and form an app (`.fall`) |
+| one thing, repeated many times | one block becomes a grid (`.pk`) |
+
+- Words come in one by one (`W()`), on the beat of the voice. New scenes whip in (`.in`), 0.4 s.
+- A list of parts is never one list: each part gets its own screen with its own small action (`ch()`).
+- Numbers count up with `@property --n` in CSS, which follows the render clock. No `requestAnimationFrame`.
+- A real image (page, photo, screenshot) still beats a drawing when the sentence is about a real thing.
+- Label invented examples "exemplo ilustrativo", and do not present decorative walls or dots as study data.
+
+**Check**: a still image does not show this style. Render a preview with `deck.mjs render --start/--end`, look at frames
+about 0.25 s apart around each step, and send the author the MP4 with real narration when it exists.
+Class names from another deck's CSS can clash (it happened with `.pin`, `.zoom`, `.five`): start from `template.html`, never from an old deck.
 
 ### Documentary style
 
@@ -207,7 +268,7 @@ helpers (`ph`, `ttl`, `stack`, `stamp`, `card`, `chip`, `chips`, `slide`).
    research report ("Build for what the author will say"). List the sections and, for each one, the one idea a
    viewer must *see*. Usually 10–16 slides.
 2. Write the slides as `<section class="slide">` blocks into a scratchpad file.
-   Use the classes from `template.html` (read it first): `.box b-blue|b-red|b-green|b-gray|b-ink`,
+   Diagram style uses the classes from `template.html` (read it first): `.box b-blue|b-red|b-green|b-gray|b-ink`,
    `.card`, `.row`, `.col`, `.big`, `.mute`, `.small`, colors `--blue --red --green --yellow`.
    The stage is 1920×1080 px; use px freely. Charts are inline SVG with hand-computed
    coordinates (compute series with a small `node` script, paste the path).
@@ -217,7 +278,7 @@ helpers (`ph`, `ttl`, `stack`, `stamp`, `card`, `chip`, `chips`, `slide`).
    - SVG line: `<path class="draw" pathLength="1" data-step="n">` draws itself.
    - `data-out="n"`: element disappears at step n (to swap one state for another).
    - One step = one thing the author will say. Order the steps the way the story is told.
-4. Assemble:
+4. Assemble (Motion style: its script already does this):
    ```bash
    python3 -c "import sys;t=open('.claude/skills/video/template.html').read();s=open(sys.argv[1]).read();open(sys.argv[2],'w').write(t.replace('{{TITLE}}',sys.argv[3]).replace('{{SLIDES}}',s))" <slides.html> "html/<Title>.html" "<Title>"
    ```
@@ -236,7 +297,7 @@ helpers (`ph`, `ttl`, `stack`, `stamp`, `card`, `chip`, `chips`, `slide`).
    `tools/voiceover/deck.mjs render --start/--end`, which follows the virtual clock.
    When the author's recording changed a part (new examples, new order), transcribe it and
    redo those slides from what was said before /video-assemble.
-6. Report: path, **lines to say**, slide list (one line each), placeholders, unconfirmed numbers, credits with URLs, and the slides
+6. Report: path, **lines to say**, the act list (Motion style; also save it as `tools/voiceover/out/<deck name>/acts.md`), slide list (one line each), placeholders, unconfirmed numbers, credits with URLs, and the slides
    where a clip must play alone.
 7. Self-check (section below).
 
@@ -270,7 +331,7 @@ The author records the screen (e.g. OBS) while talking.
 
 ## Scope
 
-- Only writes `html/<Title>.html` and scratchpad files. Never edits the post.
+- Only writes `html/<Title>.html`, the act list in `tools/voiceover/out/<deck name>/` and scratchpad files. Never edits the post.
 - Never runs git.
 
 ## Post to Slack

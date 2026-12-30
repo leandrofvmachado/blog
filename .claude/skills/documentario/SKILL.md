@@ -57,8 +57,11 @@ script, so do not stop to ask for script approval. He may record commentary over
    - Re-check each number, quote, like count and date in the script against the source.
 7. **Render:** `setsid nohup systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 bash final.sh out/<slug> "<Título>" &`
    Voice, music, SFX, render and joining. Status in `out/<slug>/done`. Watch it with Monitor and report every minute or so.
+   It runs `check.py` before rendering (deck and timeline match, no screen held over 9 s, loudness) and again on the MP4
+   (duration, decode, loudness); `FALHA checagem` stops it, with the reasons in its output. Fix them. A hold that is
+   on purpose needs its reason in `out/<slug>/check.json`: `{"allow": {"12.1": "original voice plays whole"}}`.
    Do not rebuild the deck while it renders. After a script change, render with a new `V=v2`.
-8. **Check the MP4:** duration, full decode, `blackdetect`, loudness (-14 LUFS, about), a sheet of frames.
+8. **Check the MP4:** `blackdetect` and a sheet of frames (`final.sh` already checked duration, decode and loudness).
 9. **Deliver:** the MP4, `descricao.txt` (under 5000 characters: summary, `capitulos.txt`, sources, credits) and the script in
    `content/drafts/`. Say plainly which parts are hypothesis and that nobody listened to the audio. Posts from X and news
    pages are quotations, not freely licensed.

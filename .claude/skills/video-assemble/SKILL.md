@@ -19,8 +19,10 @@ Tools live in `tools/voiceover/` (run everything from there):
 | `.venv/bin/python trim.py insert <in> <out> [--shift f.json ...] <at=seconds>...` | put silence in the voice so a clip plays alone, shift the files |
 | `python3 phrases.py <timeline.json> <phrases.json>` | set each step's time from a phrase he says; prints the gaps |
 | `python3 clips.py <deck> <timeline.json> <mix.wav> <out.wav> [--loud slide=LUFS] [--sfx f.wav@t=dB]` | mix the deck's clip audio and one-off sounds under the voice |
+| `python3 check.py before <deck> <timeline.json> <voice.wav>` / `check.py after <mp4> <voice.wav>` | the gate: lists every failed rule, exits 1. A full `deck.mjs render` runs `before` by itself |
+| `node acts.mjs <deck>` | list the slides where words only come in and nothing acts out the sentence; the gate runs it too |
 | `python3 watch_render.py "$D"` | one progress line per minute for a detached render, then DONE or FAILED |
-| `test_trim.py`, `test_audacity.py`, `node test_clock.mjs` | self-checks; run after changing trim.py, audacity.py, or the template/overlay clock |
+| `test_trim.py`, `test_audacity.py`, `test_check.py`, `node test_clock.mjs` | self-checks; run after changing trim.py, audacity.py, check.py, or the template/overlay clock |
 | `.venv/bin/python trim.py cut <in> <out> [--pad s] [--shift f.json ...] <s-e \| breaths.json>...` | cut ranges (retakes, breaths), snap to quiet, fade, shift `t`/`start`/`s`/`e` in each `--shift` file |
 | `node deck.mjs cues <deck> <cues.json>` | list every step change with the text it reveals |
 | `.venv/bin/python sync.py <audio> <cues.json> <timeline.json>` | Whisper word timestamps + align cues; `~` = not found, interpolated |
@@ -117,7 +119,15 @@ Set `D="out/<deck name>"` and keep every file for this video in it (`mkdir -p "$
    - Do one slide, render a preview with music and SFX, get approval, then do the rest in one script that
      works from a backup (`.before-motion.html`) so it can be re-run. Renumber `data-step`, `data-out` and
      `data-states` together. Every photo and logo credit goes in the description, not on a slide.
-   - Report the gaps still over 5 s with their mm:ss.
+   - A gap left over 5 s on purpose (a clip that plays alone) needs its reason in `"$D/check.json"`; the render refuses
+     the others. Same file: the step where the title's question or promise is paid, which must come before 3:00.
+     `{"answer": "6.1", "allow": {"3.2": "clip plays alone, 8 s"}}`. Never write a reason only to pass: report each one.
+4c. **Acting pass** (Motion style, always; do it after 4b). The deck was built before the recording, so its motions do not know the words yet.
+   Take `$D/acts.md` (from /video; write it from the deck and transcript if missing) and update it to what the author really said.
+   For each line, find the key word in `timeline.words.json` and set the motion's delay (`--d`) to that word's start minus the
+   step's `t`: the apps fall on "horas", not when the slide opens. Work from a backup (`.before-acting.html`). A screen that is empty for more than 0.5 s
+   while the author talks needs something from the start. If the voice speed changes later, divide the delays by the same factor.
+   Then `node acts.mjs <deck>` must print `[]` (or each slide left has a reason in `check.json` `still`), and look at frames 0.25 s apart around each act.
 5. **Music and SFX.** Make the music in the author's Gemini tab (Lyria, Chrome MCP): one prompt per part of
    the video, from the feeling of that part's text. Download with "Baixar faixa" → "Somente áudio Música em
    MP3" into `$D/music/`. Build `bed.py "$D/bed.wav" <dur> p1.mp3@0 p2.mp3@<part 2 start> ...`, then
@@ -131,17 +141,17 @@ Set `D="out/<deck name>"` and keep every file for this video in it (`mkdir -p "$
 6. **Preview.** Always render the opening (0:00 to the end of the first part's title), plus the slides from 4a.
    A mistake in the opening once reached the author after a full render. Then render 20-30s around a tricky slide with `--start/--end` to `out/preview.mp4`.
    Make a contact sheet with ffmpeg `select=...,tile=2x2` and read it. Check that text and photos appear on the right words.
-7. **Full render.** Takes about 2.5x the audio length. Launch it detached so it survives the session:
+7. **Full render.** It runs `check.py before` first and renders nothing if a rule fails: fix the cause, not the gate. Takes about 2.5x the audio length. Launch it detached so it survives the session:
    `setsid nohup node deck.mjs render <deck> "$D/timeline.json" "$D/final.wav" "$D/video.mp4" > "$D/render.log" 2>&1 < /dev/null & disown`.
    If it gets interrupted, the same command resumes from the finished chunks.
    Delete `video.mp4.parts` if the timeline or audio changed. Check progress with `tr '\r' '\n' < "$D/render.log" | tail -1`.
    Watch it with a Monitor running `watch_render.py "$D"` (author: every minute, not a 30-min wakeup).
-   `WARNING: n clip seeks timed out` in the log: look at frames of that stretch, the clip may be frozen.
+   `FAILED, clips may be frozen` in the log: run it again (only those chunks are redone); if it repeats, re-encode the clip.
    Chunk keys depend on the audio length, so render with the same audio file as the previews
    (`voice_final.wav`) and mux the music mix in at the end:
    `ffmpeg -i video.mp4 -i final_m.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest video_m.mp4`.
    Run only one render: two renders clobber the same chunk `.tmp.mp4`.
-8. **Verify and deliver.** Check duration and frame count with ffprobe, then decode with `ffmpeg -v error -i video.mp4 -f null -`.
+8. **Verify and deliver.** Run `python3 check.py after <final mp4> "$D/voice_final.wav"` (duration, decode, loudness); do not deliver if it fails.
    Look at a sheet with
    one frame every 10 s, not 4 samples, and at every clip that plays alone. You cannot hear the mix: say so in the report. Copy the video to `~/Documents/<slug>-youtube.mp4` and remove `video.mp4.parts`.
 9. **Description** (offer it): chapters from timeline `step==0` entries, each at `t-1s` as `m:ss`.

@@ -32,7 +32,7 @@ ap.add_argument('--loud', action='append', default=[])
 ap.add_argument('--sfx', action='append', default=[])
 o = ap.parse_args()
 loud = {int(k): float(v) for k, v in (x.split('=') for x in o.loud)}
-slides = re.split(r'<section class="slide', Path(o.deck).read_text())[1:]
+slides = [s.split('</section>')[0] for s in re.split(r'<section class="slide', Path(o.deck).read_text())[1:]]  # the page script after the last slide mentions <video> too
 tl = sorted(json.loads(Path(o.timeline).read_text()), key=lambda e: e['t'])
 ins, fl, level = ['-i', o.mix], [], {}
 
